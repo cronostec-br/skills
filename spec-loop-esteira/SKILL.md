@@ -13,6 +13,7 @@ A esteira é uma abstração do `/goal` do Claude Code, em três camadas:
 
 - **Goal da fatia.** Cada fatia vira um `/goal` cuja condição é o aceite dela. O aceite tem duas metades: o `aceite.sh`, que confere mecanicamente o que não depende de julgamento, e o verificador, que julga o resto em sessão limpa. A sessão não termina antes das duas aprovarem.
 - **Onda.** Fatias independentes rodam ao mesmo tempo. Só elas ganham worktree; fatia sozinha trabalha direto nos checkouts. Regras em `references/paralelismo.md`.
+- **Máquina acordada.** O `esteira.sh` mantém o computador sem sono e sem bloqueio de tela durante o laço inteiro (`execucao.md`); quem rodar a esteira por outro meio precisa garantir o mesmo.
 - **Laço do sistema.** O `esteira.sh` encadeia as ondas. A integração de uma onda aplica o que cada fatia ensinou, propaga para as próximas specs e, na mesma sessão, planeja a onda seguinte. O laço só termina com o sistema concluído.
 
 **Sistema concluído:** toda fatia do `escopo.md` está `implementada` e a suíte completa passa, ou o que sobrou está `bloqueado` por algo que só o humano pode dar. Cada bloqueio sai com motivo e o que destrava.

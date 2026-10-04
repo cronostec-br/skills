@@ -25,6 +25,20 @@ fi
 echo $$ > "$PIDF"
 trap 'rm -f "$PIDF"' EXIT
 
+# O computador não pode dormir, bloquear a tela nem suspender enquanto a esteira roda: um goal
+# interrompido pelo sono perde a tentativa. A trava vive enquanto este processo viver.
+if [ -z "${ESTEIRA_PERMITIR_SONO:-}" ]; then
+  if command -v caffeinate >/dev/null; then
+    # -d tela, -i ocioso, -m disco, -s sistema (na tomada), -u usuário ativo (adia bloqueio de tela)
+    caffeinate -dimsu -w $$ &
+  elif command -v systemd-inhibit >/dev/null; then
+    systemd-inhibit --what=sleep:idle:handle-lid-switch --who=esteira --why="esteira spec-loop" \
+      --mode=block tail --pid=$$ -f /dev/null &
+  else
+    echo "Aviso: sem caffeinate nem systemd-inhibit; desligue a suspensão do computador manualmente."
+  fi
+fi
+
 ler() { jq -r "$1 // \"\"" "$ESTADO" 2>/dev/null || echo ""; }
 
 # Modelo: variável de ambiente, senão o que a preparação gravou da política, senão o padrão

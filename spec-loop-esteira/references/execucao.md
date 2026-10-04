@@ -21,6 +21,7 @@
 - Modo `auto` depende do modelo: confira no log (`"permissionMode":"auto"` na linha `init`). Se cair em `default`, o que não estiver no `allow` é negado.
 - Advisor exige a API da Anthropic. Variáveis que desligam a busca de feature flags (como `DISABLE_TELEMETRY`) desligam o advisor em silêncio; o script avisa.
 - `jq`, `git` com suporte a worktree e `timeout` (no macOS, `gtimeout`, do pacote coreutils). Sem ele, o limite de tempo por fatia não é aplicado.
+- **Sem sono.** O `esteira.sh` impede suspensão, sono por ociosidade e bloqueio de tela enquanto roda (`caffeinate -dimsu` no macOS, `systemd-inhibit` no Linux) e solta ao terminar. Limites que nenhum dos dois contorna: no macOS, fechar a tampa na bateria suspende mesmo assim (deixe na tomada ou com monitor externo); política corporativa (MDM) de bloqueio pode prevalecer. `ESTEIRA_PERMITIR_SONO=1` desliga a trava.
 - Docker de pé (banco de teste, filas), aceitando conexões suficientes para as fatias paralelas.
 - O `AGENTS.md` de cada projeto diz como `ESTEIRA_SLOT` vira porta e prefixo de recurso. Sem isso, fatias paralelas disputam porta.
 
