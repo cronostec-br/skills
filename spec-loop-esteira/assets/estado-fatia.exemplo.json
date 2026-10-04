@@ -1,0 +1,27 @@
+{
+  "id": "F09",
+  "status": "em andamento",
+  "etapa": "verificar",
+  "onda": 4,
+  "worktree": "/caminho/para/repo-F09",
+  "branch": "esteira/F09",
+  "commit_inicio": "f7a8b9c",
+  "inicio": "2026-10-04T15:24:00-03:00",
+  "fim": null,
+  "limite_minutos": 120,
+  "limite_turnos": 80,
+  "tentativas_goal": 1,
+  "sozinha": false,
+  "verificacao": null,
+  "reprovacoes": [
+    { "passo": "2. Exemplos", "motivo": "F09 E3 testava saldo antes do estorno" }
+  ],
+  "advisor": [
+    { "gatilho": "segunda reprovação", "resumo": "separar cálculo do estorno da persistência" }
+  ],
+  "aceite": [
+    { "quando": "2026-10-04T16:02:00-03:00", "resultado": "FALHOU", "falhas": ["teste F09 E4 não encontrado"] }
+  ],
+  "custo_usd": 3.42,
+  "testes_segundos": null
+}

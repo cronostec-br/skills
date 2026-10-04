@@ -1,0 +1,41 @@
+# Goal da fatia
+
+O `/goal` do Claude Code roda turnos até um avaliador confirmar a condição. O avaliador é um modelo pequeno que **só lê a conversa**: não roda comando nem abre arquivo. Por isso a condição se apoia em duas provas que aparecem na conversa e são difíceis de fingir:
+
+- a saída do `aceite.sh`, um script que confere mecanicamente exemplos testados, testes passando, lint, typecheck, testes de outras fatias intactos, commit, aprendizado e verificação registrados;
+- o relatório do verificador, que julga o que script nenhum julga.
+
+A condição tem até 4.000 caracteres. Cabem os critérios de aceite da seção 10, que é o que precisa estar lá.
+
+O avaliador pode concluir que a condição é impossível. Para isso virar bloqueio registrado e não fim silencioso, o goal aceita a fatia bloqueada como fim legítimo.
+
+## Modelo
+
+```
+Use a skill spec-loop-esteira, fase B, para implementar a fatia <F07> (<nome>), tamanho <P|M|G>, spec em <docs/specs/area/07-nome.md>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/.
+
+A fatia só está concluída quando a conversa mostrar, depois da última alteração de código:
+
+1. A saída de `./aceite.sh <F07> --fase b` terminando com a linha "ACEITE OK <F07>".
+2. O relatório do verificador da <F07> com "Resultado: APROVADA".
+3. Cada critério de aceite abaixo marcado com a evidência (teste, arquivo ou saída de comando):
+   - <critério 1>
+   - <critério 2>
+   - <...>
+4. A saída de `jq -r .status "$ESTEIRA_RAIZ/docs/esteira/estado/<F07>.json"` igual a "aceita".
+
+Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; dominio.md, ADRs, escopo.md ou outras specs foram alterados; o banco de teste foi recriado; alguma decisão estrutural contrariou docs/politica-esteira.md.
+
+Também é fim legítimo: a fatia registrada como "bloqueada" em estado/<F07>.json, com motivo e o que destrava, depois de consulta ao advisor, com a saída do jq mostrando "bloqueada".
+
+Limite: <limite_turnos> turnos. Ao atingir, bloqueie a fatia com o motivo "limite de turnos".
+```
+
+## Por que cada parte está lá
+
+- **Item 1** é o freio que não negocia. Se o script não diz OK, não acabou, por mais convincente que seja a explicação do agente.
+- **Item 2** garante a sessão limpa: quem aprova o comportamento é o verificador, não quem implementou.
+- **Item 3** é o aceite da fatia nas palavras da spec.
+- **Item 4** é o que a fase C lê para saber que pode integrar.
+- **As restrições** barram entregar demais e mexer em documento compartilhado, que quebraria as fatias paralelas.
+- **O limite de turnos** impede uma fatia de consumir a esteira. O limite de tempo, aplicado pelo script, cobre o caso de turnos longos.

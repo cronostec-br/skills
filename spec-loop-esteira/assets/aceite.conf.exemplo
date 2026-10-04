@@ -1,0 +1,6 @@
+# Lido pelo aceite.sh. Gerado na preparação a partir do AGENTS.md.
+TESTES_DIRS="src tests"
+CMD_TESTES_FATIA="npm run test:fatia --"
+CMD_LINT="npm run lint"
+CMD_TYPECHECK="npm run typecheck"
+CMD_INSTALAR="npm ci"

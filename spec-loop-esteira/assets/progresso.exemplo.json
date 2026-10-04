@@ -1,0 +1,106 @@
+{
+  "situacao": "em_andamento",
+  "erro": null,
+  "onda": [
+    "F09",
+    "F11",
+    "F12"
+  ],
+  "ciclo": 4,
+  "atualizado_em": "2026-10-04T15:42:10-03:00",
+  "resumo_curto": "48% | onda 4: F09, F11, F12 | término estimado 21:30 | US$ 18,40",
+  "inicio": "2026-10-04T09:12:00-03:00",
+  "advisor": "ativo",
+  "decisoes_estruturais": 3,
+  "limite_decisoes_estruturais": 8,
+  "ultima_suite_completa": "F06",
+  "fatias": [
+    {
+      "id": "F01",
+      "nome": "Cadastro de empresa",
+      "tamanho": "M",
+      "status": "implementada",
+      "etapa": null,
+      "inicio": "2026-10-04T09:12:30-03:00",
+      "fim": "2026-10-04T09:54:10-03:00",
+      "minutos": 42,
+      "testes_segundos": 35,
+      "tentativas": 1,
+      "commit_inicio": "a1b2c3d",
+      "commit_fim": "d4e5f6a",
+      "area": "empresas",
+      "depende_de": [],
+      "onda": 1,
+      "custo_usd": 2.1
+    },
+    {
+      "id": "F09",
+      "nome": "Inscrição em evento",
+      "tamanho": "G",
+      "status": "em andamento",
+      "etapa": "verificar",
+      "inicio": "2026-10-04T15:24:00-03:00",
+      "fim": null,
+      "minutos": null,
+      "testes_segundos": null,
+      "tentativas": 2,
+      "commit_inicio": "f7a8b9c",
+      "commit_fim": null,
+      "area": "inscricoes",
+      "depende_de": [
+        "F01"
+      ],
+      "onda": 4,
+      "custo_usd": null
+    }
+  ],
+  "decisoes": [
+    {
+      "fatia": "F05",
+      "adr": "0007",
+      "resumo": "Saldo calculado por extrato, não armazenado",
+      "descartado": "coluna de saldo",
+      "advisor": true
+    }
+  ],
+  "bloqueios": [
+    {
+      "fatia": "F10",
+      "motivo": "Sem credencial de sandbox do gateway",
+      "destrava_com": "credencial de sandbox",
+      "afeta": [
+        "F12",
+        "F13"
+      ],
+      "desde": "2026-10-04T13:05:00-03:00"
+    }
+  ],
+  "aprendizados": [
+    {
+      "fatia": "F03",
+      "texto": "Colaborador e Liderança são papéis, não tipos de pessoa"
+    }
+  ],
+  "limites": {
+    "max_paralelas": 3,
+    "minutos": {
+      "P": 40,
+      "M": 90,
+      "G": 150
+    },
+    "turnos": {
+      "P": 30,
+      "M": 50,
+      "G": 80
+    },
+    "orcamento_total_usd": 60,
+    "orcamento_fatia_usd": {
+      "P": 2,
+      "M": 5,
+      "G": 10
+    },
+    "suite_completa_a_cada": 3,
+    "reprovacoes_antes_de_bloquear": 3
+  },
+  "custo_total_usd": 18.4
+}

@@ -1,0 +1,22 @@
+# Verificação multilente
+
+Para fatias de tamanho G ou marcadas como críticas. Vários verificadores olham a mesma fatia, cada um com uma lente, e tentam derrubá-la.
+
+## Lentes
+
+Sempre:
+- **Domínio:** regras, invariantes, exemplos, vocabulário.
+- **Segurança:** permissões por ator, dado de um cliente vazando para outro, entrada não validada, segredo em log.
+- **Interface:** estados das telas, mensagens de erro, consistência com o contrato.
+
+Mais uma lente por consultor listado na spec (financeiro, integrações...).
+
+## Como rodar
+
+Chame um subagente `verificador` por lente, em paralelo, preenchendo a linha de lente do template com o foco e o que procurar. Cada um segue o roteiro normal de verificação e reporta só falhas com evidência.
+
+O orquestrador consolida: une as falhas, remove duplicadas, e qualquer falha de qualquer lente reprova a fatia. Não existe voto: uma lente que acha problema real basta.
+
+## Agent teams
+
+O Claude Code tem times de agentes que conversam entre si, e verificação com lentes concorrentes é um bom uso deles. Mas o recurso é experimental e o time não sobrevive a uma retomada de sessão, então na esteira, que roda sem ninguém olhando, use subagentes em paralelo. Fora da esteira, numa revisão interativa de fatia crítica, o time é uma boa opção.

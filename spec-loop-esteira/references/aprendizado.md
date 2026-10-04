@@ -1,0 +1,62 @@
+# Aprendizado e propagação
+
+Toda fatia ensina algo. O aprendizado é **registrado** na fase B, dentro do worktree, e **aplicado** na fase C, na integração. Essa separação existe porque fatias paralelas não podem editar o mesmo `dominio.md` ao mesmo tempo.
+
+## Fase B: registrar
+
+Em `$ESTEIRA_RAIZ/docs/esteira/aprendizados/F07.md`, um item por aprendizado, já classificado:
+
+```markdown
+# Aprendizados da F07
+
+- [incremental] Termo `inscricao-pendente`: inscrição aguardando aprovação do administrador. Subdivide `inscricao`.
+- [estrutural] INV-12 nova: colaborador só consome crédito na aprovação. Advisor: sim. Alternativa descartada: consumir na inscrição e estornar.
+- [bloqueio] (só se a fatia bloqueou) <motivo e o que destrava>
+```
+
+Sem aprendizado: uma linha `Sem aprendizado: <motivo>`. O `aceite.sh` exige o arquivo.
+
+Decisões estruturais são tomadas na fase B, porque o código depende delas: consultar o advisor, conferir a política, decidir, aplicar no código e registrar aqui. Só o registro formal (ADR numerada, domínio) espera a integração.
+
+## Classificação
+
+**Incremental: aplica direto.**
+- Termo novo que só especializa um existente, se a política permite.
+- Cenário ou critério que faltava e decorre de regra existente.
+- Exemplo derivado de regra existente, com o cálculo mostrado.
+- Campo novo no contrato, sem mudar o que existe.
+- Estado de tela não previsto.
+
+**Estrutural: advisor, política, ADR.**
+- Termo que muda, duplica ou divide um existente.
+- Invariante nova, alterada ou removida.
+- Fatia que precisa ser quebrada, criada ou reordenada.
+- Biblioteca nova ou mudança de arquitetura.
+- Mudança de contrato que quebra o que existe.
+
+**Proibido: bloqueia.**
+- Item do não escopo.
+- O que a política proíbe.
+- Credencial, acesso ou resposta de terceiro inexistente (salvo política de dublê).
+- Limite de reprovações, turnos, tempo ou orçamento da fatia.
+
+Antes de bloquear, consultar o advisor: às vezes ele acha caminho permitido.
+
+## Fase C: aplicar
+
+Para cada item do arquivo da fatia que está sendo integrada:
+
+1. **Incremental:** atualizar `dominio.md` ou as specs.
+2. **Estrutural:** criar a ADR com número agora (evita colisão entre fatias paralelas), com a linha `Decidida por: esteira, fatia F07, advisor: sim|não`. Aplicar no domínio. Somar 1 em `decisoes_estruturais`; passando do limite da política, escrever o alerta de afastamento no topo do `progresso.md` e seguir.
+3. **Conflito com aprendizado de outra fatia da mesma onda** (mesmo termo com sentidos diferentes, invariantes incompatíveis): é decisão estrutural nova. Consultar o advisor e a política, decidir, e, se o código de uma das fatias ficou incompatível, registrar fatia de correção.
+
+## Propagar
+
+Depois de aplicar:
+
+1. Listar o que mudou: termos, entidades, invariantes, endpoints, telas.
+2. Procurar esses nomes nas specs com status `rascunho` ou `pronta`.
+3. Atualizar cada spec atingida e acrescentar em "Revisões": `revisada após F07: <o que mudou>`.
+4. Se a mudança cria ou remove dependência, ou muda a área de uma fatia, atualizar a tabela do `escopo.md`. Isso muda as próximas ondas.
+
+Não propagar para spec já implementada. Fatia pronta que ficou errada vira fatia de correção.
