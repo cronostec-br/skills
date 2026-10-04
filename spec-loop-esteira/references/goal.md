@@ -12,7 +12,7 @@ O avaliador pode concluir que a condição é impossível. Para isso virar bloqu
 ## Modelo
 
 ```
-Use a skill spec-loop-esteira, fase B, para implementar a fatia <F07> (<nome>), tamanho <P|M|G>, spec em <docs/specs/area/07-nome.md>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/.
+Use a skill spec-loop-esteira, fase B, para implementar a fatia <F07> (<nome>), tamanho <P|M|G>, spec em <docs/specs/area/07-nome.md>, projetos afetados <api, frontend>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/. Você está em <pasta> (modo <direto|isolado>): cada projeto é um repositório no branch esteira/<F07>; commit_inicio por projeto em estado/<F07>.json.
 
 A fatia só está concluída quando a conversa mostrar, depois da última alteração de código:
 
@@ -24,7 +24,7 @@ A fatia só está concluída quando a conversa mostrar, depois da última altera
    - <...>
 4. A saída de `jq -r .status "$ESTEIRA_RAIZ/docs/esteira/estado/<F07>.json"` igual a "aceita".
 
-Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; dominio.md, ADRs, escopo.md ou outras specs foram alterados; o banco de teste foi recriado; alguma decisão estrutural contrariou docs/politica-esteira.md.
+Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; algo no repositório de specs ou numa referência foi alterado (dominio.md, ADRs, escopo.md, outras specs, design system); o banco de teste foi recriado; alguma decisão estrutural contrariou docs/politica-esteira.md.
 
 Também é fim legítimo: a fatia registrada como "bloqueada" em estado/<F07>.json, com motivo e o que destrava, depois de consulta ao advisor, com a saída do jq mostrando "bloqueada".
 

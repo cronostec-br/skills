@@ -24,14 +24,23 @@
       "Bash(git branch:*)",
       "Bash(git checkout:*)",
       "Bash(npm ci:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(git -C:*)",
+      "Bash(git tag:*)",
+      "Bash(./esteira-worktree.sh:*)",
+      "Bash(docker compose:*)",
+      "Bash(docker ps:*)"
     ],
     "deny": [
       "Bash(git push:*)",
       "Bash(git reset --hard:*)",
       "Bash(docker compose down -v:*)",
       "Bash(dropdb:*)",
-      "Bash(npm run db:reset:*)"
+      "Bash(npm run db:reset:*)",
+      "Bash(git -C * push:*)",
+      "Bash(git -C * reset --hard:*)",
+      "Bash(git filter-branch:*)",
+      "Bash(docker volume rm:*)"
     ]
   }
 }

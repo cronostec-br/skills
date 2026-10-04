@@ -11,6 +11,8 @@
   "resumo_curto": "48% | onda 4: F09, F11, F12 | término estimado 21:30 | US$ 18,40",
   "inicio": "2026-10-04T09:12:00-03:00",
   "advisor": "ativo",
+  "modelo": "sonnet",
+  "modelo_advisor": "opus",
   "decisoes_estruturais": 3,
   "limite_decisoes_estruturais": 8,
   "ultima_suite_completa": "F06",
@@ -31,7 +33,9 @@
       "area": "empresas",
       "depende_de": [],
       "onda": 1,
-      "custo_usd": 2.1
+      "custo_usd": 2.1,
+      "critica": false,
+      "modo": null
     },
     {
       "id": "F09",
@@ -51,7 +55,9 @@
         "F01"
       ],
       "onda": 4,
-      "custo_usd": null
+      "custo_usd": null,
+      "critica": false,
+      "modo": null
     }
   ],
   "decisoes": [
@@ -100,7 +106,8 @@
       "G": 10
     },
     "suite_completa_a_cada": 3,
-    "reprovacoes_antes_de_bloquear": 3
+    "reprovacoes_antes_de_bloquear": 3,
+    "critica_em_paralelo": "nao"
   },
   "custo_total_usd": 18.4
 }

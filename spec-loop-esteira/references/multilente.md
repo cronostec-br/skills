@@ -1,6 +1,6 @@
 # Verificação multilente
 
-Para fatias de tamanho G ou marcadas como críticas. Vários verificadores olham a mesma fatia, cada um com uma lente, e tentam derrubá-la.
+Para fatias marcadas como críticas. Fatia G não crítica tem verificador simples: tamanho é risco de prazo, não de dano, e cada lente a mais é uma sessão inteira relendo a fatia. Vários verificadores olham a mesma fatia, cada um com uma lente, e tentam derrubá-la.
 
 ## Lentes
 

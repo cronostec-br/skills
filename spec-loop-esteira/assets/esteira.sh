@@ -1,29 +1,43 @@
 #!/usr/bin/env bash
 # Esteira spec-loop. Só termina com o sistema concluído.
+# Workspace com vários repositórios: este script mora na raiz do repositório de specs; os projetos de
+# código ficam lado a lado na pasta-mãe (ver docs/esteira/aceite.conf).
 # Cada ciclo é uma onda de fatias independentes:
-#   fase A: planeja a onda, refina as specs com o aprendizado, escreve os goals, cria os worktrees
-#   fase B: um /goal por fatia, em paralelo, cada um no seu worktree; parada = aceite da fatia
-#   fase C: integra uma a uma, aplica o aprendizado e propaga para as próximas specs
-# Todo o estado fica em docs/esteira/ da raiz. Pode interromper e rodar de novo.
+#   fase A: planeja a onda, refina as specs com o aprendizado, escreve os goals, prepara onde cada goal trabalha
+#   fase B: um /goal por fatia, em paralelo; parada = aceite da fatia
+#   fase C: integra uma a uma, aplica o aprendizado e propaga; na mesma sessão, já planeja a próxima onda (fase A)
+# Todo o estado fica em docs/esteira/ do repositório de specs. Pode interromper e rodar de novo.
 set -uo pipefail
 
-RAIZ="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "Rode dentro do repositório."; exit 1; }
+RAIZ="$(cd "$(dirname "$0")" && git rev-parse --show-toplevel 2>/dev/null)" || { echo "Rode dentro do repositório de specs."; exit 1; }
 cd "$RAIZ" || exit 1
 
-MODELO="${ESTEIRA_MODELO:-sonnet}"
-ADVISOR="${ESTEIRA_ADVISOR:-opus}"
-PERMISSAO="${ESTEIRA_PERMISSAO:-auto}"
-MAX="${ESTEIRA_MAX_CICLOS:-100}"
 DIR="$RAIZ/docs/esteira"
 ESTADO="$DIR/progresso.json"
 LOGS="$DIR/logs"
+PIDF="$DIR/esteira.pid"
+mkdir -p "$DIR/goals" "$DIR/estado" "$DIR/aprendizados" "$DIR/cache" "$LOGS"
+
+# Uma esteira por vez: duas desmontariam o trabalho uma da outra
+if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then
+  echo "Já existe uma esteira rodando (pid $(cat "$PIDF")). Pare-a antes: kill $(cat "$PIDF")"; exit 1
+fi
+echo $$ > "$PIDF"
+trap 'rm -f "$PIDF"' EXIT
+
+ler() { jq -r "$1 // \"\"" "$ESTADO" 2>/dev/null || echo ""; }
+
+# Modelo: variável de ambiente, senão o que a preparação gravou da política, senão o padrão
+MODELO="${ESTEIRA_MODELO:-$(ler .modelo)}"; MODELO="${MODELO:-sonnet}"
+ADVISOR="${ESTEIRA_ADVISOR:-$(ler .modelo_advisor)}"; ADVISOR="${ADVISOR:-opus}"
+PERMISSAO="${ESTEIRA_PERMISSAO:-auto}"
+MAX="${ESTEIRA_MAX_CICLOS:-100}"
 SKILL="Use a skill spec-loop-esteira."
 
 command -v claude >/dev/null || { echo "Claude Code não encontrado."; exit 1; }
 command -v jq >/dev/null || { echo "Instale o jq."; exit 1; }
 TIMEOUT_CMD="$(command -v timeout || command -v gtimeout || true)"
 [ -n "$TIMEOUT_CMD" ] || echo "Aviso: sem timeout/gtimeout, o limite de tempo por fatia não será aplicado."
-mkdir -p "$DIR/goals" "$DIR/estado" "$DIR/aprendizados" "$LOGS"
 export ESTEIRA_RAIZ="$RAIZ"
 
 ADVISOR_STATUS="ativo"
@@ -31,24 +45,22 @@ if [ -n "${DISABLE_TELEMETRY:-}" ] || [ -n "${CLAUDE_CODE_DISABLE_ADVISOR_TOOL:-
   ADVISOR_STATUS="inativo"
   echo "Aviso: uma variável de ambiente desliga o advisor. A esteira vai decidir só pela política."
 fi
+SUFIXO="Advisor: $ADVISOR_STATUS."
 
-ler() { jq -r "$1 // \"\"" "$ESTADO" 2>/dev/null || echo ""; }
 fechadas() { jq '[.fatias[] | select(.status == "implementada" or .status == "bloqueada")] | length' "$ESTADO" 2>/dev/null || echo 0; }
 
 # rodar <diretório> <rótulo> <minutos ou vazio> <prompt>
 rodar() {
   local dir="$1" rotulo="$2" minutos="$3" prompt="$4" log="$LOGS/$2.log"
   echo "=== $(date '+%F %T') ===" >> "$log"
+  local cmd=(claude -p "$prompt" --model "$MODELO" --advisor "$ADVISOR" --permission-mode "$PERMISSAO" --output-format stream-json --verbose)
   if [ -n "$minutos" ] && [ -n "$TIMEOUT_CMD" ]; then
-    (cd "$dir" && "$TIMEOUT_CMD" "${minutos}m" claude -p "$prompt" --model "$MODELO" --advisor "$ADVISOR" \
-      --permission-mode "$PERMISSAO" --output-format stream-json --verbose >> "$log" 2>&1)
+    (cd "$dir" && "$TIMEOUT_CMD" "${minutos}m" "${cmd[@]}" >> "$log" 2>&1)
   else
-    (cd "$dir" && claude -p "$prompt" --model "$MODELO" --advisor "$ADVISOR" \
-      --permission-mode "$PERMISSAO" --output-format stream-json --verbose >> "$log" 2>&1)
+    (cd "$dir" && "${cmd[@]}" >> "$log" 2>&1)
   fi
 }
 
-# Custo da última execução registrada num log (linha "result" do stream-json)
 custo_do_log() { grep '"type":"result"' "$1" 2>/dev/null | tail -1 | jq -r '.total_cost_usd // 0' 2>/dev/null || echo 0; }
 
 somar_custo() { # <fatia> <valor>
@@ -58,12 +70,12 @@ somar_custo() { # <fatia> <valor>
 }
 
 if [ ! -f "$ESTADO" ]; then
-  rodar "$RAIZ" "preparacao" "" "$SKILL Faça a preparação da esteira. Advisor: $ADVISOR_STATUS."
+  rodar "$RAIZ" "preparacao" "" "$SKILL Faça a preparação da esteira. $SUFIXO"
   [ -f "$ESTADO" ] || { echo "A preparação não criou $ESTADO. Veja $LOGS/preparacao.log."; exit 1; }
 fi
 
 ciclos_parados=0
-for ((ciclo = 1; ciclo <= MAX; ciclo++)); do
+for ((volta = 1; volta <= MAX; volta++)); do
   case "$(ler .situacao)" in
     concluida) echo "Sistema concluído. Relatório em docs/esteira/progresso.md e retrospectiva.md"; exit 0 ;;
     erro) echo "A esteira não pode seguir: $(ler .erro)"; exit 1 ;;
@@ -71,23 +83,28 @@ for ((ciclo = 1; ciclo <= MAX; ciclo++)); do
   esac
   antes="$(fechadas)"
 
-  # Fase A: planejar a onda
-  rodar "$RAIZ" "ciclo$ciclo-fase-a" "" "$SKILL Execute a fase A. Advisor: $ADVISOR_STATUS."
+  # Fase A só quando a fase C anterior não deixou a onda planejada (primeira volta, retomada, falha)
+  if [ -z "$(ler '.onda | join(" ")')" ]; then
+    rodar "$RAIZ" "fase-a-$(date +%m%d-%H%M)" "" "$SKILL Execute a fase A. $SUFIXO"
+  fi
   ONDA="$(ler '.onda | join(" ")')"
+  CICLO="$(ler .ciclo)"
 
   if [ -z "$ONDA" ]; then
-    rodar "$RAIZ" "encerramento" "" "$SKILL Execute o encerramento. Advisor: $ADVISOR_STATUS."
+    rodar "$RAIZ" "encerramento" "" "$SKILL Execute o encerramento. $SUFIXO"
     continue  # o encerramento pode registrar fatia de correção; o laço confere de novo
   fi
 
   # Fase B: um goal por fatia, em paralelo
-  echo "Ciclo $ciclo: onda $ONDA"
+  echo "$(date '+%F %T') ciclo $CICLO: onda $ONDA"
   slot=0; pids=""
   for F in $ONDA; do
     slot=$((slot + 1))
-    WT="$(jq -r --arg f "$F" '.worktree // empty' "$DIR/estado/$F.json")"
-    MIN="$(jq -r --arg f "$F" '.limite_minutos // empty' "$DIR/estado/$F.json")"
-    if [ -z "$WT" ] || [ ! -f "$DIR/goals/$F.md" ]; then echo "Fase A não preparou $F."; continue; fi
+    EF="$DIR/estado/$F.json"
+    [ "$(jq -r '.status // ""' "$EF" 2>/dev/null)" = "aceita" ] && continue  # retomada: já terminou
+    WT="$(jq -r '.pasta // .worktree // empty' "$EF" 2>/dev/null)"
+    MIN="$(jq -r '.limite_minutos // empty' "$EF" 2>/dev/null)"
+    if [ -z "$WT" ] || [ ! -d "$WT" ] || [ ! -f "$DIR/goals/$F.md" ]; then echo "Fase A não preparou $F."; continue; fi
     (
       export ESTEIRA_SLOT="$slot"
       rodar "$WT" "goal-$F" "$MIN" "/goal $(cat "$DIR/goals/$F.md")"
@@ -97,8 +114,8 @@ for ((ciclo = 1; ciclo <= MAX; ciclo++)); do
   done
   for p in $pids; do wait "$p"; done
 
-  # Fase C: integrar
-  rodar "$RAIZ" "ciclo$ciclo-fase-c" "" "$SKILL Execute a fase C (integração da onda). Advisor: $ADVISOR_STATUS."
+  # Fase C da onda e fase A da próxima, na mesma sessão (o contexto da integração já está carregado)
+  rodar "$RAIZ" "ciclo$CICLO-fase-c" "" "$SKILL Execute a fase C (integração da onda) e, ao terminar, a fase A da próxima onda, na mesma sessão. $SUFIXO"
 
   if [ "$(fechadas)" -gt "$antes" ]; then ciclos_parados=0; else ciclos_parados=$((ciclos_parados + 1)); fi
   if [ "$ciclos_parados" -ge 3 ]; then
@@ -108,5 +125,5 @@ for ((ciclo = 1; ciclo <= MAX; ciclo++)); do
   echo "$(ler .resumo_curto)"
 done
 
-echo "Teto de $MAX ciclos atingido. Veja docs/esteira/progresso.md."
+echo "Teto de $MAX voltas atingido. Veja docs/esteira/progresso.md."
 exit 1

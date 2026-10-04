@@ -43,6 +43,8 @@ Fonte de tudo: `estado/*.json`, `aprendizados/*.md`, `progresso.json` e os logs.
 - Conflitos de merge: <n>, em <arquivos>
 - Fatias que voltaram para rodar sozinhas: <lista e motivo>
 - Conflitos entre aprendizados da mesma onda: <n>
+- Ondas de uma fatia: <n> de <total>; regra que impediu juntar (crítica sozinha, mesmas tabelas, mesma área, dependência): <contagem por regra>
+- Tempo por fase: média de minutos em fase A, goal (implementar, verificar, aceite) e fase C; aceites servidos do cache: <n>
 
 ## Sinais para o método
 

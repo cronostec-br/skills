@@ -1,6 +1,6 @@
 # Aprendizado e propagação
 
-Toda fatia ensina algo. O aprendizado é **registrado** na fase B, dentro do worktree, e **aplicado** na fase C, na integração. Essa separação existe porque fatias paralelas não podem editar o mesmo `dominio.md` ao mesmo tempo.
+Toda fatia ensina algo. O aprendizado é **registrado** na fase B, em `$ESTEIRA_RAIZ/docs/esteira/aprendizados/`, e **aplicado** na fase C, na integração. Essa separação existe porque fatias paralelas não podem editar o mesmo `dominio.md` ao mesmo tempo.
 
 ## Fase B: registrar
 
