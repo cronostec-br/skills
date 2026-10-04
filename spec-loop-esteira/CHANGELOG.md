@@ -29,3 +29,6 @@
 - Robustez: `esteira.pid` impede duas esteiras; fase A integra fatia `aceita` não integrada antes de planejar; `execucao.md` documenta a confiança das pastas de fatia (no `claude -p` a confiança da pasta-mãe não vale para subpastas e o `allow` é ignorado) e o teste prévio do `/goal`.
 - Subagentes do goal só em primeiro plano. Motivo: na primeira execução real, o goal da F01 lançou `dados` e `frontend` em segundo plano e encerrou o turno; no `claude -p` o processo terminou e os agentes foram mortos em 6 minutos, sem o avaliador do `/goal` impedir.
 - O `esteira.sh` impede sono, suspensão e bloqueio de tela enquanto roda (`caffeinate` ou `systemd-inhibit`, presos ao pid do laço). Motivo: pedido do usuário; goal interrompido por sono perde a tentativa.
+- O `esteira.sh` retoma (`--resume`) a sessão do goal que sai limpa sem aceite, até 3 vezes, dentro do limite de tempo da fatia; só limite de tempo, erro ou retomadas esgotadas contam como tentativa. Motivo: a F01 perdeu uma das duas tentativas por saída precoce, não por falha.
+- `esteira-worktree.sh remover` guarda em stash o que não foi commitado também no modo isolado, antes de remover o worktree.
+- Pendência: o modelo de política em `spec-loop-entrevista/references/politica.md` ainda não tem a linha "Crítica em paralelo"; sem ela a esteira usa `não`.

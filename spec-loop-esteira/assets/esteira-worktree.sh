@@ -102,6 +102,7 @@ case "$ACAO" in
     for P in $PROJETOS; do
       REPO="$WS/$P"
       if [ -d "$PASTA/$P" ]; then
+        limpar "$PASTA/$P" "sobra de $F"   # o stash é do repositório: fica visível no checkout principal
         git -C "$REPO" worktree remove --force "$PASTA/$P" >&2 2>&1
       elif [ "$(git -C "$REPO" branch --show-current)" = "$BRANCH" ]; then
         limpar "$REPO" "sobra de $F"

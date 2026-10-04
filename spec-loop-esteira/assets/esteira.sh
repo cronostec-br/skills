@@ -63,16 +63,50 @@ SUFIXO="Advisor: $ADVISOR_STATUS."
 
 fechadas() { jq '[.fatias[] | select(.status == "implementada" or .status == "bloqueada")] | length' "$ESTADO" 2>/dev/null || echo 0; }
 
-# rodar <diretório> <rótulo> <minutos ou vazio> <prompt>
+# rodar <diretório> <rótulo> <segundos ou vazio> <prompt> [args extras do claude]
 rodar() {
-  local dir="$1" rotulo="$2" minutos="$3" prompt="$4" log="$LOGS/$2.log"
+  local dir="$1" rotulo="$2" segundos="$3" prompt="$4" log="$LOGS/$2.log"; shift 4
   echo "=== $(date '+%F %T') ===" >> "$log"
-  local cmd=(claude -p "$prompt" --model "$MODELO" --advisor "$ADVISOR" --permission-mode "$PERMISSAO" --output-format stream-json --verbose)
-  if [ -n "$minutos" ] && [ -n "$TIMEOUT_CMD" ]; then
-    (cd "$dir" && "$TIMEOUT_CMD" "${minutos}m" "${cmd[@]}" >> "$log" 2>&1)
+  local cmd=(claude -p "$prompt" "$@" --model "$MODELO" --advisor "$ADVISOR" --permission-mode "$PERMISSAO" --output-format stream-json --verbose)
+  if [ -n "$segundos" ] && [ -n "$TIMEOUT_CMD" ]; then
+    (cd "$dir" && "$TIMEOUT_CMD" "${segundos}s" "${cmd[@]}" >> "$log" 2>&1)
   else
     (cd "$dir" && "${cmd[@]}" >> "$log" 2>&1)
   fi
+}
+
+# Goal de uma fatia, com retomada. Uma sessão -p pode sair limpa ("success") com o trabalho pela metade
+# (turno terminado esperando algo, avaliador do /goal convencido cedo demais). Isso não é falha da fatia:
+# retoma a mesma sessão, com o contexto, e reafirma o goal, dentro do mesmo limite de tempo.
+# goal_da_fatia <fatia> <pasta> <minutos>
+goal_da_fatia() {
+  local F="$1" WT="$2" MIN="${3:-150}" EF="$DIR/estado/$1.json" LOG="$LOGS/goal-$1.log"
+  local fim=$(( $(date +%s) + MIN * 60 )) rc st sid resto retomadas=0
+  local goal; goal="/goal $(cat "$DIR/goals/$F.md")"
+  rodar "$WT" "goal-$F" "$((MIN * 60))" "$goal"; rc=$?
+  while :; do
+    somar_custo "$F" "$(custo_do_log "$LOG")"
+    st="$(jq -r '.status // ""' "$EF" 2>/dev/null)"
+    [ "$st" = "aceita" ] || [ "$st" = "bloqueada" ] && break
+    [ "$rc" -eq 124 ] && { marcar "$F" '.fim_goal = "limite de tempo"'; break; }
+    [ "$(grep '"type":"result"' "$LOG" | tail -1 | jq -r '.subtype // ""' 2>/dev/null)" = "success" ] \
+      || { marcar "$F" '.fim_goal = "erro"'; break; }
+    [ "$retomadas" -ge 3 ] && { marcar "$F" '.fim_goal = "saiu sem aceite após 3 retomadas"'; break; }
+    resto=$(( fim - $(date +%s) ))
+    [ "$resto" -lt 120 ] && { marcar "$F" '.fim_goal = "limite de tempo"'; break; }
+    sid="$(grep '"subtype":"init"' "$LOG" | tail -1 | jq -r '.session_id // empty' 2>/dev/null)"
+    [ -n "$sid" ] || break
+    retomadas=$((retomadas + 1))
+    marcar "$F" ".retomadas = $retomadas"
+    echo "$(date '+%F %T') $F saiu sem aceite; retomando a sessão ($retomadas)"
+    rodar "$WT" "goal-$F" "$resto" "$goal" --resume "$sid"; rc=$?
+  done
+}
+
+marcar() { # <fatia> <expressão jq>
+  local arq="$DIR/estado/$1.json" tmp
+  [ -f "$arq" ] || return 0
+  tmp="$(mktemp)" && jq "$2" "$arq" > "$tmp" && mv "$tmp" "$arq"
 }
 
 custo_do_log() { grep '"type":"result"' "$1" 2>/dev/null | tail -1 | jq -r '.total_cost_usd // 0' 2>/dev/null || echo 0; }
@@ -121,8 +155,7 @@ for ((volta = 1; volta <= MAX; volta++)); do
     if [ -z "$WT" ] || [ ! -d "$WT" ] || [ ! -f "$DIR/goals/$F.md" ]; then echo "Fase A não preparou $F."; continue; fi
     (
       export ESTEIRA_SLOT="$slot"
-      rodar "$WT" "goal-$F" "$MIN" "/goal $(cat "$DIR/goals/$F.md")"
-      somar_custo "$F" "$(custo_do_log "$LOGS/goal-$F.log")"
+      goal_da_fatia "$F" "$WT" "$MIN"
     ) &
     pids="$pids $!"
   done
