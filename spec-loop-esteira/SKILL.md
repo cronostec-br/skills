@@ -93,6 +93,7 @@ Tudo em `docs/esteira/` **do repositório de specs**, nunca dentro de projeto ou
 O script chama `claude -p "/goal <goals/F07.md>"` na `pasta` da fatia, com `ESTEIRA_SLOT` definido (use-o para portas e nomes de recursos, conforme o `AGENTS.md`). Dentro do goal:
 
 1. **Implementar**, com o peso da tabela acima, lendo o `AGENTS.md` de cada projeto que alterar. No squad: `dados` (seção 8), `backend` (seções 5 a 7) e, assim que o contrato estiver gerado, `frontend` (seção 9) em paralelo ao resto do backend. Cada agente recebe só ponteiros e devolve até dez linhas.
+   **Subagentes sempre em primeiro plano** (nunca `run_in_background`). Para paralelizar, várias chamadas na mesma mensagem, que bloqueiam até todas voltarem. O goal roda em `claude -p`: quando um turno termina esperando tarefa em segundo plano, o processo encerra e mata os agentes, e a fatia perde a tentativa.
 2. **Testes durante a implementação:** só os afetados e os da fatia. Lint, typecheck e o aceite completo ficam para o fim, uma vez.
 3. **Não tocar documento compartilhado.** Nada no repositório de specs muda na fase B, exceto `estado/F07.json` e `aprendizados/F07.md` em `$ESTEIRA_RAIZ/docs/esteira/`, sem commit. Referências também não mudam. Termo novo, invariante, decisão estrutural e qualquer outro aprendizado vão para o arquivo de aprendizado, já classificados. O código pode usar o termo novo; o verificador lê esse arquivo como extensão do domínio. Sem aprendizado, o arquivo tem uma linha: `Sem aprendizado: <motivo>`.
 4. **Verificar** com o subagente `verificador` (ou multilente), sem nada da conversa da implementação, passando o `commit_inicio` de cada projeto para ele ler os diffs. Reprovou: o relatório volta a quem implementou a camada que falhou; na segunda reprovação, consultar o advisor antes de devolver; no limite da política, bloquear. Registrar cada reprovação (passo do roteiro e motivo) e o resultado final em `estado/F07.json`.
@@ -145,6 +146,7 @@ Gatilhos e ritual em `references/advisor.md`. Vale para o orquestrador e para o 
 
 - Perguntar ao humano.
 - Mais de uma fatia por goal.
+- Subagente ou comando em segundo plano dentro do goal, ou terminar turno com "volto quando terminarem".
 - Goal sem os critérios de aceite escritos nele.
 - Dar a fatia por aceita sem `ACEITE OK` do script e aprovação do verificador.
 - Criar worktree para onda de uma fatia, ou criar e remover worktree sem o `esteira-worktree.sh`.

@@ -28,6 +28,8 @@ Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; 
 
 Também é fim legítimo: a fatia registrada como "bloqueada" em estado/<F07>.json, com motivo e o que destrava, depois de consulta ao advisor, com a saída do jq mostrando "bloqueada".
 
+Execução não interativa: subagentes e comandos sempre em primeiro plano; nunca termine um turno esperando tarefa em segundo plano.
+
 Limite: <limite_turnos> turnos. Ao atingir, bloqueie a fatia com o motivo "limite de turnos".
 ```
 
