@@ -2,7 +2,7 @@
 # Prepara e desmonta o lugar onde o goal de uma fatia trabalha, num workspace com vários repositórios
 # (o repositório de specs e os projetos lado a lado, ver aceite.conf).
 #
-#   ./esteira-worktree.sh links                 cria na raiz do workspace os links .claude, docs, aceite.sh, CLAUDE.md
+#   ./esteira-worktree.sh links                 cria na raiz do workspace os links .claude, aceite.sh, CLAUDE.md
 #   ./esteira-worktree.sh criar F07             modo direto: branch esteira/F07 nos checkouts principais
 #   ./esteira-worktree.sh criar F07 --isolada   modo isolado: pasta <workspace>/<nome>-esteira-F07 com um worktree por projeto
 #   ./esteira-worktree.sh remover F07           volta os checkouts para a branch principal (ou apaga a pasta isolada)
@@ -34,7 +34,8 @@ ligar() { # <alvo> <link>
 }
 
 links_em() { # <pasta>
-  ligar "$RAIZ/docs" "$1/docs"
+  # Documentos ficam só no repositório de specs (<specs>/docs/); remove o link docs de versões antigas
+  [ -L "$1/docs" ] && [ "$(readlink "$1/docs")" = "$RAIZ/docs" ] && rm "$1/docs"
   ligar "$RAIZ/.claude" "$1/.claude"
   ligar "$RAIZ/aceite.sh" "$1/aceite.sh"
   [ -f "$RAIZ/docs/esteira/workspace.md" ] && ligar "$RAIZ/docs/esteira/workspace.md" "$1/CLAUDE.md"

@@ -32,3 +32,4 @@
 - O `esteira.sh` retoma (`--resume`) a sessão do goal que sai limpa sem aceite, até 3 vezes, dentro do limite de tempo da fatia; só limite de tempo, erro ou retomadas esgotadas contam como tentativa. Motivo: a F01 perdeu uma das duas tentativas por saída precoce, não por falha.
 - `esteira-worktree.sh remover` guarda em stash o que não foi commitado também no modo isolado, antes de remover o worktree.
 - Pendência: o modelo de política em `spec-loop-entrevista/references/politica.md` ainda não tem a linha "Crítica em paralelo"; sem ela a esteira usa `não`.
+- Sem link `docs` na raiz do workspace: documentos só no repositório de specs; a fase B lê `<sistema>-specs/docs/`. Motivo: pedido do usuário; o link fazia parecer uma segunda pasta de documentos. Pendência: os modelos do squad em `spec-loop-entrevista/assets/squad/` ainda citam `docs/` relativo.

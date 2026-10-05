@@ -33,13 +33,14 @@ meu-sistema/                       workspace (confiável no Claude Code)
   meu-sistema-api/                 projeto de código
   meu-sistema-frontend/            projeto de código
   meu-sistema-design-system/       referência, só leitura
-  docs, .claude, aceite.sh, CLAUDE.md   links para o repositório de specs (criados pela preparação)
+  .claude, aceite.sh, CLAUDE.md   links para o repositório de specs (criados pela preparação)
 ```
 
 - `docs/esteira/aceite.conf` diz quais pastas são **projetos** (recebem branch, commit, merge, testes) e quais são **referências** (só leitura), e os comandos de cada etapa.
 - A fatia **direta** (onda de uma fatia, o caso comum) trabalha nos checkouts principais, no branch `esteira/F07` de cada projeto, com o goal rodando na raiz do workspace. Sem worktree, sem reinstalar dependências.
-- A fatia **isolada** (onda com mais de uma fatia) trabalha em `<workspace>/<nome>-esteira-F07/`, uma pasta com um worktree de cada projeto no branch `esteira/F07` e links para specs, referências, `.claude` e `aceite.sh`. O layout é o mesmo da raiz do workspace, então caminhos como `../meu-sistema-api/openapi.json` funcionam igual.
+- A fatia **isolada** (onda com mais de uma fatia) trabalha em `<workspace>/<nome>-esteira-F07/`, uma pasta com um worktree de cada projeto no branch `esteira/F07` e links para o repositório de specs, as referências, `.claude` e `aceite.sh`. O layout é o mesmo da raiz do workspace, então caminhos como `../meu-sistema-api/openapi.json` funcionam igual.
 - `./esteira-worktree.sh criar F07 [--isolada]` e `./esteira-worktree.sh remover F07` fazem isso de forma determinística. Nunca criar ou remover worktree à mão.
+- Documentos só existem no repositório de specs. As fases A e C rodam dentro dele (`docs/...`); a fase B roda na raiz do workspace ou na pasta da fatia e lê `<sistema>-specs/docs/...`. Os agentes do squad citam esse caminho.
 - Um commit por projeto alterado, sempre com a mensagem `F07: <nome>`. O repositório de specs só recebe commit nas fases A e C.
 
 ## Peso proporcional ao tamanho

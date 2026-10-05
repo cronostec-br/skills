@@ -12,7 +12,7 @@ O avaliador pode concluir que a condição é impossível. Para isso virar bloqu
 ## Modelo
 
 ```
-Use a skill spec-loop-esteira, fase B, para implementar a fatia <F07> (<nome>), tamanho <P|M|G>, spec em <docs/specs/area/07-nome.md>, projetos afetados <api, frontend>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/. Você está em <pasta> (modo <direto|isolado>): cada projeto é um repositório no branch esteira/<F07>; commit_inicio por projeto em estado/<F07>.json.
+Use a skill spec-loop-esteira, fase B, para implementar a fatia <F07> (<nome>), tamanho <P|M|G>, spec em <<sistema>-specs/docs/specs/area/07-nome.md>, projetos afetados <api, frontend>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/. Você está em <pasta> (modo <direto|isolado>): cada projeto é um repositório no branch esteira/<F07>; commit_inicio por projeto em estado/<F07>.json.
 
 A fatia só está concluída quando a conversa mostrar, depois da última alteração de código:
 
