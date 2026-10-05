@@ -61,7 +61,8 @@ if [ -n "${DISABLE_TELEMETRY:-}" ] || [ -n "${CLAUDE_CODE_DISABLE_ADVISOR_TOOL:-
 fi
 SUFIXO="Advisor: $ADVISOR_STATUS."
 
-fechadas() { jq '[.fatias[] | select(.status == "implementada" or .status == "bloqueada")] | length' "$ESTADO" 2>/dev/null || echo 0; }
+# Assinatura do avanço: muda quando alguma fatia muda de status ou de tentativa
+avanco() { jq -c '[.fatias[] | [.id, .status, (.tentativas // 0)]]' "$ESTADO" 2>/dev/null | cksum; }
 
 # rodar <diretório> <rótulo> <segundos ou vazio> <prompt> [args extras do claude]
 rodar() {
@@ -126,10 +127,11 @@ ciclos_parados=0
 for ((volta = 1; volta <= MAX; volta++)); do
   case "$(ler .situacao)" in
     concluida) echo "Sistema concluído. Relatório em docs/esteira/progresso.md e retrospectiva.md"; exit 0 ;;
+    concluida_com_pendencias) echo "Sistema concluído com pendências (adiadas ou bloqueadas por fato externo). Veja docs/esteira/progresso.md"; exit 0 ;;
     erro) echo "A esteira não pode seguir: $(ler .erro)"; exit 1 ;;
     orcamento_esgotado) echo "Orçamento total da política esgotado. Veja docs/esteira/progresso.md"; exit 1 ;;
   esac
-  antes="$(fechadas)"
+  antes="$(avanco)"
 
   # Fase A só quando a fase C anterior não deixou a onda planejada (primeira volta, retomada, falha)
   if [ -z "$(ler '.onda | join(" ")')" ]; then
@@ -164,9 +166,15 @@ for ((volta = 1; volta <= MAX; volta++)); do
   # Fase C da onda e fase A da próxima, na mesma sessão (o contexto da integração já está carregado)
   rodar "$RAIZ" "ciclo$CICLO-fase-c" "" "$SKILL Execute a fase C (integração da onda) e, ao terminar, a fase A da próxima onda, na mesma sessão. $SUFIXO"
 
-  if [ "$(fechadas)" -gt "$antes" ]; then ciclos_parados=0; else ciclos_parados=$((ciclos_parados + 1)); fi
-  if [ "$ciclos_parados" -ge 3 ]; then
-    echo "Três ciclos sem fechar nenhuma fatia. Veja os logs em docs/esteira/logs/."
+  if [ "$(avanco)" != "$antes" ]; then ciclos_parados=0; else ciclos_parados=$((ciclos_parados + 1)); fi
+  # Ciclos sem avanço são problema de ambiente (interno): uma sessão conserta e a esteira segue.
+  if [ "$ciclos_parados" -eq 3 ]; then
+    echo "$(date '+%F %T') três ciclos sem avanço: diagnóstico do ambiente"
+    rodar "$RAIZ" "diagnostico-$(date +%m%d-%H%M)" "" "$SKILL Três ciclos seguidos sem avanço. Diagnostique e conserte o ambiente pelos logs em docs/esteira/logs/ (Docker, banco de teste, dependências, arquitetura, permissões, estado inconsistente em docs/esteira/), com o advisor, sem perguntar nada a ninguém e sem apagar trabalho. Registre o que fez no progresso.md. $SUFIXO"
+  fi
+  if [ "$ciclos_parados" -ge 6 ]; then
+    jq '.situacao = "erro" | .erro = "seis ciclos sem avanço, mesmo depois do diagnóstico; ver logs/diagnostico-*"' "$ESTADO" > "$ESTADO.tmp" && mv "$ESTADO.tmp" "$ESTADO"
+    echo "Seis ciclos sem avanço, mesmo depois do diagnóstico. Veja docs/esteira/logs/."
     exit 1
   fi
   echo "$(ler .resumo_curto)"

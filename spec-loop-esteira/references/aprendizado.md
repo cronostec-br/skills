@@ -11,7 +11,8 @@ Em `$ESTEIRA_RAIZ/docs/esteira/aprendizados/F07.md`, um item por aprendizado, j�
 
 - [incremental] Termo `inscricao-pendente`: inscrição aguardando aprovação do administrador. Subdivide `inscricao`.
 - [estrutural] INV-12 nova: colaborador só consome crédito na aprovação. Advisor: sim. Alternativa descartada: consumir na inscrição e estornar.
-- [bloqueio] (só se a fatia bloqueou) <motivo e o que destrava>
+- [escada] (só se a fatia escalou) <degrau, motivo e decisão tomada>
+- [bloqueio] (só bloqueio externo) <motivo e o fato externo que destrava>
 ```
 
 Sem aprendizado: uma linha `Sem aprendizado: <motivo>`. O `aceite.sh` exige o arquivo.
@@ -34,13 +35,12 @@ Decisões estruturais são tomadas na fase B, porque o código depende delas: co
 - Biblioteca nova ou mudança de arquitetura.
 - Mudança de contrato que quebra o que existe.
 
-**Proibido: bloqueia.**
-- Item do não escopo.
-- O que a política proíbe.
-- Credencial, acesso ou resposta de terceiro inexistente (salvo política de dublê).
-- Limite de reprovações, turnos, tempo ou orçamento da fatia.
+**Proibido: não se faz, e a fatia segue sem isso.**
+- Item do não escopo: implementar a fatia sem a parte proibida e registrar.
+- O que a política proíbe: escolher a alternativa permitida (advisor).
+- Credencial, acesso ou resposta de terceiro inexistente: dublê, como manda a política. Só sem dublê possível a fatia fica `bloqueada` por fato externo.
 
-Antes de bloquear, consultar o advisor: às vezes ele acha caminho permitido.
+Limite de reprovações, turnos, tempo ou orçamento da fatia **não é proibição nem bloqueio**: é problema interno e sobe a escada de `autonomia.md`.
 
 ## Fase C: aplicar
 

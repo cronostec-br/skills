@@ -9,7 +9,7 @@ O Claude Code deixa o momento da consulta a critério do modelo. Na esteira, con
 1. A spec permitir duas leituras ou contradisser o domínio.
 2. Surgir aprendizado estrutural (ver `aprendizado.md`).
 3. A verificação reprovar pela segunda vez.
-4. Antes de bloquear uma fatia.
+4. Ao subir a escada de escalonamento a partir do degrau 2 (`autonomia.md`), e antes de bloquear por fato externo.
 5. Antes de propagar mudança que altera mais de duas specs seguintes.
 6. Antes de declarar uma lacuna de contrato como dúvida estrutural.
 
@@ -29,5 +29,5 @@ Depois escreva a dúvida em até cinco linhas: o que tentou, o que encontrou, as
 ## Depois da consulta
 
 - A sugestão respeita a política: aplique.
-- A sugestão contraria a política: a política vence. Se nenhuma opção permitida resolve, bloqueie a fatia e registre a sugestão do advisor no motivo do bloqueio.
-- Registre um resumo do conselho, em até três linhas, na ADR da decisão ou no motivo do bloqueio, e marque `advisor: sim` no `progresso.json`.
+- A sugestão contraria a política: a política vence. Peça ao advisor a melhor opção permitida; se nenhuma resolve agora, suba o próximo degrau da escada (`autonomia.md`). O advisor ajuda o agente a decidir; ele nunca devolve a decisão ao humano.
+- Registre um resumo do conselho, em até três linhas, na ADR da decisão ou no histórico da escada, e marque `advisor: sim` no `progresso.json`.

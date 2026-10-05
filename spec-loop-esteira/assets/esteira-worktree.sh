@@ -5,8 +5,10 @@
 #   ./esteira-worktree.sh links                 cria na raiz do workspace os links .claude, aceite.sh, CLAUDE.md
 #   ./esteira-worktree.sh criar F07             modo direto: branch esteira/F07 nos checkouts principais
 #   ./esteira-worktree.sh criar F07 --isolada   modo isolado: pasta <workspace>/<nome>-esteira-F07 com um worktree por projeto
-#   ./esteira-worktree.sh remover F07           volta os checkouts para a branch principal (ou apaga a pasta isolada)
-#                                               e apaga o branch esteira/F07
+#   ./esteira-worktree.sh remover F07 [--manter-branch]
+#                                               volta os checkouts para a branch principal (ou apaga a pasta isolada)
+#                                               e apaga o branch esteira/F07; com --manter-branch, o branch fica para a
+#                                               próxima tentativa continuar dele (o trabalho nunca é descartado)
 #
 # Modo direto quando a onda tem uma fatia só: sem worktree, sem reinstalar dependências, merge trivial.
 # Modo isolado só quando fatias rodam em paralelo.
@@ -61,6 +63,10 @@ instalar() { # <projeto no lugar da fatia> <projeto principal>
   (cd "$alvo" && bash -c "$CMD_INSTALAR") >&2 2>&1 || log "aviso: $CMD_INSTALAR falhou em $(basename "$alvo")"
 }
 
+# Início da fatia: onde o branch saiu da principal. Numa nova tentativa que continua de um branch existente,
+# é o ponto de partida original, não a ponta do branch (senão o aceite não vê o trabalho anterior).
+inicio_de() { git -C "$1" merge-base "$BRANCH_PRINCIPAL" "$BRANCH" 2>/dev/null || git -C "$1" rev-parse HEAD; }
+
 case "$ACAO" in
   links)
     links_em "$WS"
@@ -78,7 +84,7 @@ case "$ACAO" in
             || git -C "$WS/$P" worktree add "$PASTA/$P" "$BRANCH" >&2 2>&1 \
             || { log "falha ao criar worktree de $P"; exit 1; }
         fi
-        json="$(jq -c --arg p "$P" --arg h "$(git -C "$PASTA/$P" rev-parse HEAD)" '. + {($p): $h}' <<< "$json")"
+        json="$(jq -c --arg p "$P" --arg h "$(inicio_de "$WS/$P")" '. + {($p): $h}' <<< "$json")"
         instalar "$PASTA/$P" "$WS/$P"
       done
       for R in $(basename "$RAIZ") ${REFERENCIAS:-}; do ligar "$WS/$R" "$PASTA/$R"; done
@@ -90,7 +96,7 @@ case "$ACAO" in
         git -C "$WS/$P" checkout -q "$BRANCH_PRINCIPAL" >&2 || { log "falha ao voltar $P para $BRANCH_PRINCIPAL"; exit 1; }
         git -C "$WS/$P" checkout -q -b "$BRANCH" >&2 2>&1 || git -C "$WS/$P" checkout -q "$BRANCH" >&2 \
           || { log "falha ao criar branch em $P"; exit 1; }
-        json="$(jq -c --arg p "$P" --arg h "$(git -C "$WS/$P" rev-parse HEAD)" '. + {($p): $h}' <<< "$json")"
+        json="$(jq -c --arg p "$P" --arg h "$(inicio_de "$WS/$P")" '. + {($p): $h}' <<< "$json")"
       done
       links_em "$WS"
       LUGAR="$WS"; ISOLADA=false
@@ -110,7 +116,7 @@ case "$ACAO" in
         git -C "$REPO" checkout -q "$BRANCH_PRINCIPAL" >&2
       fi
       git -C "$REPO" worktree prune >&2 2>&1
-      git -C "$REPO" branch -D "$BRANCH" >&2 2>&1 || true
+      [ "$MODO" = "--manter-branch" ] || git -C "$REPO" branch -D "$BRANCH" >&2 2>&1 || true
     done
     [ -d "$PASTA" ] && rm -rf "$PASTA"
     echo "removido $F"

@@ -16,11 +16,17 @@ A esteira é uma abstração do `/goal` do Claude Code, em três camadas:
 - **Máquina acordada.** O `esteira.sh` mantém o computador sem sono e sem bloqueio de tela durante o laço inteiro (`execucao.md`); quem rodar a esteira por outro meio precisa garantir o mesmo.
 - **Laço do sistema.** O `esteira.sh` encadeia as ondas. A integração de uma onda aplica o que cada fatia ensinou, propaga para as próximas specs e, na mesma sessão, planeja a onda seguinte. O laço só termina com o sistema concluído.
 
-**Sistema concluído:** toda fatia do `escopo.md` está `implementada` e a suíte completa passa, ou o que sobrou está `bloqueado` por algo que só o humano pode dar. Cada bloqueio sai com motivo e o que destrava.
+**Sistema concluído:** toda fatia do `escopo.md` está `implementada` e a suíte completa passa (`concluida`), ou o que sobrou, depois da rodada final, está `adiada` ou `bloqueada` por fato externo (`concluida_com_pendencias`), com relatório. Ver `references/autonomia.md`.
 
 ## Regra principal
 
-**A esteira nunca para para esperar o humano.** Toda dúvida termina resolvida (incremental), decidida e registrada (estrutural, via advisor e política) ou bloqueada e contornada. Detalhes em `references/aprendizado.md`.
+**A implementação em laço é 100% autônoma.** Nenhuma fase pede, sugere ou espera decisão humana. O agente decide sozinho; quando a dúvida pesa, valida com o advisor; a política é o limite. Toda dúvida termina resolvida (incremental), decidida e registrada (estrutural, via advisor e política) ou contornada.
+
+- **Problema interno nunca bloqueia a fatia.** Reprovação, limite de turnos ou tempo, erro, ambiguidade de spec ou de política: sobe a escada de escalonamento de `references/autonomia.md` (corrigir, replanejar, nova tentativa a partir do branch, quebrar, simplificar, adiar).
+- **Só fato externo bloqueia**, e só quando nem o dublê da política nem um recorte resolvem. O `destrava_com` é um fato ("credencial X"), nunca uma escolha a fazer.
+- Duas opções? Escolha uma (a da política; senão, a mais simples; senão, a do advisor), registre a descartada e siga.
+
+Detalhes em `references/autonomia.md` e `references/aprendizado.md`.
 
 ## Workspace
 
@@ -78,7 +84,7 @@ Tudo em `docs/esteira/` **do repositório de specs**, nunca dentro de projeto ou
 
 ### Fase A: planejar a onda
 
-1. **Retomada.** Fatia com `estado/Fxx.json` `aceita` e não integrada: integrá-la agora, pelos passos da fase C, antes de planejar. Fatia em andamento sem `aceita` (execução interrompida): `./esteira-worktree.sh remover Fxx`, voltar a fatia para `pronta` e somar 1 em `tentativas_goal`.
+1. **Retomada.** Fatia com `estado/Fxx.json` `aceita` e não integrada: integrá-la agora, pelos passos da fase C, antes de planejar. Fatia em andamento sem `aceita` (execução interrompida): commit WIP no branch, `./esteira-worktree.sh remover Fxx --manter-branch`, voltar a fatia para `pronta` e somar 1 em `tentativas_goal`. Fatia `bloqueada` por motivo interno (estado de versões antigas da skill): voltar para `pronta` no degrau certo da escada. Fatia com branch `esteira/Fxx` existente: a próxima tentativa continua dele, e o `commit_inicio` do estado é o original (o da branch principal), nunca o do branch.
 2. Onda já planejada (todas as fatias de `onda` com estado e goal prontos): nada a fazer, terminar.
 3. Montar a onda pelas regras de `references/paralelismo.md`. Nenhuma elegível: `onda: []` e terminar.
 4. Para cada fatia da onda:
@@ -98,7 +104,7 @@ O script chama `claude -p "/goal <goals/F07.md>"` na `pasta` da fatia, com `ESTE
    **Subagentes sempre em primeiro plano** (nunca `run_in_background`). Para paralelizar, várias chamadas na mesma mensagem, que bloqueiam até todas voltarem. O goal roda em `claude -p`: quando um turno termina esperando tarefa em segundo plano, o processo encerra e mata os agentes, e a fatia perde a tentativa.
 2. **Testes durante a implementação:** só os afetados e os da fatia. Lint, typecheck e o aceite completo ficam para o fim, uma vez.
 3. **Não tocar documento compartilhado.** Nada no repositório de specs muda na fase B, exceto `estado/F07.json` e `aprendizados/F07.md` em `$ESTEIRA_RAIZ/docs/esteira/`, sem commit. Referências também não mudam. Termo novo, invariante, decisão estrutural e qualquer outro aprendizado vão para o arquivo de aprendizado, já classificados. O código pode usar o termo novo; o verificador lê esse arquivo como extensão do domínio. Sem aprendizado, o arquivo tem uma linha: `Sem aprendizado: <motivo>`.
-4. **Verificar** com o subagente `verificador` (ou multilente), sem nada da conversa da implementação, passando o `commit_inicio` de cada projeto para ele ler os diffs. Reprovou: o relatório volta a quem implementou a camada que falhou; na segunda reprovação, consultar o advisor antes de devolver; no limite da política, bloquear. Registrar cada reprovação (passo do roteiro e motivo) e o resultado final em `estado/F07.json`.
+4. **Verificar** com o subagente `verificador` (ou multilente), sem nada da conversa da implementação, passando o `commit_inicio` de cada projeto para ele ler os diffs. Reprovou: seguir a escada de `references/autonomia.md`. Falha só de forma (texto, nome, README, comentário) se corrige e reverifica sem contar como reprovação; reprovação de comportamento volta a quem implementou a camada, com advisor na segunda; no limite da política, replanejar com o advisor e verificar de novo do zero (degrau 2), **nunca bloquear**. Registrar cada reprovação (passo do roteiro, motivo, se é de forma ou de comportamento) e o degrau em `estado/F07.json`.
 5. **Commit** `F07: <nome>` em cada projeto alterado, no branch `esteira/F07`.
 6. **Aceite:** `./aceite.sh F07 --fase b`. Falhou: corrigir e repetir do passo que falhou.
 7. Gravar `status: aceita` em `estado/F07.json`.
@@ -108,7 +114,7 @@ O script chama `claude -p "/goal <goals/F07.md>"` na `pasta` da fatia, com `ESTE
 
 Roda no repositório de specs; os projetos estão em `..`. Para cada fatia da onda, **na ordem do `escopo.md`**, uma de cada vez:
 
-1. Fatia sem `aceita`: o goal não terminou bem (`fim_goal` no estado: limite de tempo, erro, ou saída sem aceite depois de 3 retomadas; o script já retoma sozinho a sessão que sai limpa cedo demais). Somar 1 em `tentativas_goal`; com 2 tentativas, bloquear com o motivo tirado do log; senão, voltar para `pronta`. `./esteira-worktree.sh remover F07` e seguir para a próxima.
+1. Fatia sem `aceita`: o goal não terminou bem (`fim_goal` no estado: limite de tempo, erro, ou saída sem aceite depois de 3 retomadas; o script já retoma sozinho a sessão que sai limpa cedo demais). Commit `F07: WIP, tentativa N` em cada projeto com alteração, no branch da fatia. `./esteira-worktree.sh remover F07 --manter-branch`. Somar 1 em `tentativas_goal` e subir a escada de `references/autonomia.md`: 1 tentativa, nova tentativa a partir do branch, com o plano do advisor no goal; 2 tentativas, quebrar a fatia; depois, simplificar; por último, `adiada`. **Nunca `bloqueada` por motivo interno.** Seguir para a próxima.
 2. Gravar em `estado/F07.json` o `base_integracao`: o hash atual da branch principal de cada projeto. Fatia direta: antes, `git checkout <principal>` em cada projeto.
 3. Merge em cada projeto com commits no branch: `git -C ../<projeto> merge --no-ff esteira/F07`. Conflito em arquivo gerado (contrato, lockfile, migration gerada): regenerar. Conflito em código: tentar resolver; não resolvendo, `merge --abort` e `git revert -m 1` nos projetos em que o merge já entrou (a fatia nunca fica meio integrada), voltar a fatia para `pronta` marcada `sozinha: true` e seguir.
 4. Instalar dependências nos checkouts principais se o lockfile mudou; `CMD_CONTRATO` se houver, commitando se mudou. Rodar `./aceite.sh F07 --fase c`. Quando a branch principal não andou desde o `commit_inicio` (sempre, na fatia direta), a árvore integrada é a mesma da fase B e o aceite sai do cache em segundos. Falhou: `git revert -m 1` do merge em cada projeto, regenerar o contrato, fatia para `pronta` com `sozinha: true`.
@@ -124,10 +130,11 @@ Por fim: somar custos, conferir o orçamento total da política (estourou: `situ
 
 Quando a fase A não monta onda nenhuma:
 
-1. Suíte completa. Falhou: fatia de correção e terminar (o laço volta à fase A).
-2. Relatório final no `progresso.md`.
-3. `docs/esteira/retrospectiva.md` pelo modelo de `references/retrospectiva.md`.
-4. `situacao: concluida`.
+1. Fatias `adiada` que ainda não tiveram a rodada final: voltar para `pronta`, marcadas `rodada_final: true`, e terminar (o laço volta à fase A com todo o aprendizado acumulado).
+2. Suíte completa. Falhou: fatia de correção e terminar (o laço volta à fase A).
+3. Relatório final no `progresso.md`, com cada pendência (adiada ou bloqueada por fato externo), o histórico da escada e o fato que falta.
+4. `docs/esteira/retrospectiva.md` pelo modelo de `references/retrospectiva.md`.
+5. `situacao: concluida`, ou `concluida_com_pendencias` se sobrou fatia adiada ou bloqueada.
 
 ## Advisor
 
@@ -142,11 +149,14 @@ Gatilhos e ritual em `references/advisor.md`. Vale para o orquestrador e para o 
 - `references/multilente.md`: verificação de fatia crítica.
 - `references/progresso.md`: percentual, estimativa, custo, formatos.
 - `references/retrospectiva.md`: o que o encerramento entrega para melhorar o método.
+- `references/autonomia.md`: escada de escalonamento, o que é interno e externo, fim do laço.
 - `references/execucao.md`: instalação, confiança das pastas, permissões, como rodar e retomar.
 
 ## Não fazer
 
-- Perguntar ao humano.
+- Perguntar ao humano, pedir validação, ou escrever "humano decide" e "aguardando decisão" em qualquer arquivo.
+- Bloquear fatia por motivo interno (reprovação, limite, erro, ambiguidade).
+- Descartar o trabalho de uma tentativa: o branch é preservado com commit WIP.
 - Mais de uma fatia por goal.
 - Subagente ou comando em segundo plano dentro do goal, ou terminar turno com "volto quando terminarem".
 - Goal sem os critérios de aceite escritos nele.

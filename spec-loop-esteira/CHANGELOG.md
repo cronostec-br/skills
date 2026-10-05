@@ -33,3 +33,10 @@
 - `esteira-worktree.sh remover` guarda em stash o que não foi commitado também no modo isolado, antes de remover o worktree.
 - Pendência: o modelo de política em `spec-loop-entrevista/references/politica.md` ainda não tem a linha "Crítica em paralelo"; sem ela a esteira usa `não`.
 - Sem link `docs` na raiz do workspace: documentos só no repositório de specs; a fase B lê `<sistema>-specs/docs/`. Motivo: pedido do usuário; o link fazia parecer uma segunda pasta de documentos. Pendência: os modelos do squad em `spec-loop-entrevista/assets/squad/` ainda citam `docs/` relativo.
+
+## 2026-10-04 (5)
+
+- Autonomia total do laço: nova `references/autonomia.md`. Nenhuma fase pede, sugere ou espera decisão humana; problema interno (reprovação, limite de turnos ou tempo, erro, ambiguidade de spec ou política) nunca bloqueia, sobe uma escada de escalonamento (forma sem contar reprovação, correção, replanejar com advisor, nova tentativa a partir do branch, quebrar, simplificar, adiar). Só fato externo sem dublê possível bloqueia, com `destrava_com` factual. Fim do laço: `concluida` ou `concluida_com_pendencias` (relatório, não pergunta). Motivo: na primeira execução real a F01, raiz de todas as dependências, foi bloqueada na 3ª reprovação por uma palavra no README já corrigida, com "humano decide (a) ou (b)", e a esteira encerrou com 0%.
+- Trabalho nunca descartado: tentativa sem aceite vira commit WIP no branch, `remover --manter-branch`, e a próxima tentativa continua dele; `criar` calcula o `commit_inicio` pelo merge-base com a principal.
+- `esteira.sh`: três ciclos sem avanço disparam uma sessão de diagnóstico do ambiente em vez de sair; só seis encerram com `erro`. Reconhece `concluida_com_pendencias`.
+- Pendência: o modelo de política da `spec-loop-entrevista` ainda chama a linha de "Reprovações antes de bloquear"; a esteira a lê como "antes de escalar".

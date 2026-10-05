@@ -4,7 +4,7 @@ Fatias independentes rodam ao mesmo tempo. O ganho é tempo de relógio. O custo
 
 ## Montar a onda
 
-1. **Elegíveis:** status `pronta` ou `rascunho`, dependências todas `implementada`, nenhuma `bloqueada`.
+1. **Elegíveis:** status `pronta` ou `rascunho`, dependências todas `implementada`, nenhuma `bloqueada` ou `adiada` (as adiadas voltam como `pronta` na rodada final do encerramento, ver `autonomia.md`).
 2. **Fatia marcada `sozinha: true`** (conflito ou falha de integração anterior) forma uma onda só dela, e vai primeiro.
 3. Senão, pegar a primeira elegível na ordem do `escopo.md` e acrescentar as seguintes compatíveis com **todas** as já escolhidas, até o máximo da política (padrão 3). Não parar na primeira incompatível: olhar todas as elegíveis.
 

@@ -7,7 +7,7 @@ O `/goal` do Claude Code roda turnos até um avaliador confirmar a condição. O
 
 A condição tem até 4.000 caracteres. Cabem os critérios de aceite da seção 10, que é o que precisa estar lá.
 
-O avaliador pode concluir que a condição é impossível. Para isso virar bloqueio registrado e não fim silencioso, o goal aceita a fatia bloqueada como fim legítimo.
+O avaliador pode concluir que a condição é impossível. A fatia não para por isso: a sessão registra o que falta, e a escada de escalonamento (`autonomia.md`) continua na próxima tentativa. O único fim legítimo sem aceite é o bloqueio por fato externo.
 
 ## Modelo
 
@@ -26,11 +26,11 @@ A fatia só está concluída quando a conversa mostrar, depois da última altera
 
 Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; algo no repositório de specs ou numa referência foi alterado (dominio.md, ADRs, escopo.md, outras specs, design system); o banco de teste foi recriado; alguma decisão estrutural contrariou docs/politica-esteira.md.
 
-Também é fim legítimo: a fatia registrada como "bloqueada" em estado/<F07>.json, com motivo e o que destrava, depois de consulta ao advisor, com a saída do jq mostrando "bloqueada".
+Também é fim legítimo, e só ele: a fatia registrada como "bloqueada" em estado/<F07>.json por fato externo (credencial ou resposta real de terceiro sem dublê possível), com motivo e o fato que destrava, depois de consulta ao advisor. Reprovação, limite ou ambiguidade nunca bloqueiam: seguir a escada de references/autonomia.md da skill. Nenhuma decisão é devolvida ao humano.
 
 Execução não interativa: subagentes e comandos sempre em primeiro plano; nunca termine um turno esperando tarefa em segundo plano.
 
-Limite: <limite_turnos> turnos. Ao atingir, bloqueie a fatia com o motivo "limite de turnos".
+Limite: <limite_turnos> turnos. Ao chegar perto, commite o que tem como "<F07>: WIP" e registre em estado/<F07>.json o plano do que falta; a próxima tentativa continua desse branch.
 ```
 
 ## Por que cada parte está lá
