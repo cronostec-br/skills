@@ -1,0 +1,19 @@
+{
+  "name": "cronostec",
+  "owner": {
+    "name": "Cronostec",
+    "email": "lucas.amaral@cronostec.com.br"
+  },
+  "metadata": {
+    "description": "Catálogo de plugins e skills da Cronostec para desenvolvimento com agentes."
+  },
+  "plugins": [
+    {
+      "name": "spec-loop",
+      "source": "./plugins/spec-loop",
+      "description": "Método spec-loop com as skills spec-loop, spec-loop-entrevista e spec-loop-esteira.",
+      "version": "0.1.0",
+      "category": "development"
+    }
+  ]
+}

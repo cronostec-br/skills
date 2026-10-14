@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "test:unit": "vitest run --project unit",
+    "test:afetados": "vitest run --changed --passWithNoTests",
+    "test:fatia": "vitest run -t",
+    "test:area": "vitest run --project integracao",
+    "test:completo": "vitest run",
+    "test:db:subir": "docker compose -f docker-compose.test.yml up -d",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tsbuildinfo",
+    "lint": "eslint --cache --cache-location .cache/eslint/ ."
+  }
+}

@@ -1,0 +1,64 @@
+# Verificação em sessão limpa (passo 4 do loop)
+
+Quem implementou não verifica. O verificador é uma sessão nova, sem a conversa da implementação, porque essa conversa carrega as justificativas que fazem um erro parecer certo.
+
+## O que o verificador recebe
+
+- A spec da fatia
+- O `dominio.md`
+- O `AGENTS.md` do projeto
+- A ADR relevante, se a spec citar uma
+- O diff da fatia (ou acesso ao repositório na branch)
+
+Não recebe: a conversa da implementação, resumo de quem implementou, nem explicação de "por que ficou assim".
+
+## O que ele faz, nesta ordem
+
+1. **Freios.** Roda lint, typecheck e os testes do nível 2 (afetados pelo diff da fatia), ou do nível 3 se a fatia mexeu em migration, seed, fixture ou código compartilhado. Ver `testes.md`. Falhou, reprova e para aqui.
+2. **Exemplos.** Para cada linha da seção 6 da spec, encontra o teste correspondente pelo nome (`F07 E1`, `F07 E2`...) e confirma que ele testa exatamente aquela entrada e aquela saída. Teste ausente, teste que afrouxa o valor esperado ou teste que mocka o próprio cálculo conta como falha.
+3. **Critério de aceite.** Item por item, com evidência (arquivo, linha, saída de comando).
+4. **Entrega a mais.** Procura no diff qualquer comportamento, campo, tabela, endpoint ou tela que a spec não pede. Item listado em "Fora de escopo" implementado é falha grave.
+5. **Vocabulário.** Procura no diff nomes novos (tabela, coluna, classe, função pública, rota) que não correspondem a termo do `dominio.md`. Sinônimo proibido usado é falha.
+6. **Invariantes.** Para cada INV citada na seção 4 da spec, confirma que existe teste tentando violá-la.
+7. **Interface.** Cada tela da seção 9 existe, trata os estados listados e consome os endpoints indicados. O caminho principal tem teste de ponta a ponta.
+
+Em fatia marcada como crítica, a skill `spec-loop-esteira` roda esta verificação com várias lentes em paralelo.
+
+## Quando reprova
+
+Qualquer item dos passos 1 a 7 em falha. Não existe "aprovado com ressalvas": ou a ressalva vira item a corrigir, ou não era ressalva.
+
+O verificador não corrige o código. Ele relata. A correção volta para a implementação, e a verificação seguinte é de novo em sessão limpa.
+
+## Prompt para o verificador
+
+```
+Você vai verificar a implementação de uma fatia. Você não escreveu este código
+e não tem acesso à conversa de quem escreveu. Isso é intencional.
+
+Anexos: spec da fatia, dominio.md, AGENTS.md, [ADR], diff.
+
+Siga references/verificacao.md da skill spec-loop, passos 1 a 7, nesta ordem.
+Não corrija nada. Não suponha intenção: se a spec não pede, é entrega a mais.
+Responda no formato de relatório abaixo.
+```
+
+## Formato do relatório
+
+```
+Fatia: NN. <nome>
+Resultado: APROVADA | REPROVADA
+
+1. Freios: ok | falha (<comando>: <erro>)
+2. Exemplos: E1 ok | E2 falha (<motivo>) | ...
+3. Critério de aceite:
+   - [x] <item> (<evidência>)
+   - [ ] <item> (<o que falta>)
+4. Entrega a mais: nenhuma | <o quê, onde>
+5. Vocabulário: ok | <nome no código> não está no domínio
+6. Invariantes: INV-NN ok | INV-NN sem teste
+7. Interface: ok | <tela, estado ou teste faltando>
+
+Para corrigir:
+- <lista objetiva>
+```

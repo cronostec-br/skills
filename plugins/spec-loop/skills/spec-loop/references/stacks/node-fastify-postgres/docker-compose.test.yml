@@ -1,0 +1,14 @@
+# Banco exclusivo de teste. Sobe uma vez e fica de pé entre execuções.
+# tmpfs e fsync desligado: durabilidade não importa aqui, velocidade sim.
+services:
+  db-test:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: teste
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: >
+      postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+               -c max_connections=200

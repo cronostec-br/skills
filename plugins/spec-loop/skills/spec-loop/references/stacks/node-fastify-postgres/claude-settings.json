@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(docker compose down -v:*)",
+      "Bash(docker-compose down -v:*)",
+      "Bash(dropdb:*)",
+      "Bash(npm run db:reset:*)"
+    ]
+  }
+}

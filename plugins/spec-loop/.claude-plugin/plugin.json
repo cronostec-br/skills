@@ -1,0 +1,20 @@
+{
+  "name": "spec-loop",
+  "version": "0.1.0",
+  "description": "Método spec-loop: desenvolvimento orientado a specs, em loop, para projetos em que a maior parte do código é escrita por agente. Inclui a entrevista que especifica o sistema e a esteira que implementa as fatias de forma autônoma.",
+  "author": {
+    "name": "Lucas Amaral",
+    "email": "lucas.amaral@cronostec.com.br"
+  },
+  "homepage": "https://github.com/cronostec/skills",
+  "repository": "https://github.com/cronostec/skills",
+  "keywords": [
+    "spec",
+    "specs",
+    "spec-driven",
+    "agentes",
+    "fatias",
+    "goal",
+    "esteira"
+  ]
+}
