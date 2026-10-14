@@ -13,7 +13,7 @@ Catálogo (marketplace) de plugins com as skills que a Cronostec usa para desenv
 ### Claude Code
 
 ```
-/plugin marketplace add cronostec/skills
+/plugin marketplace add cronostec-br/skills
 /plugin install spec-loop@cronostec
 ```
 
@@ -25,7 +25,7 @@ Para receber as atualizações:
 
 ### Claude (app e Cowork)
 
-Em **Customize > Plugins**, clique em **Add > Add marketplace > Add from a repository**, informe `cronostec/skills` e instale o plugin que quiser.
+Em **Customize > Plugins**, clique em **Add > Add marketplace > Add from a repository**, informe `cronostec-br/skills` e instale o plugin que quiser.
 
 Tenha só uma cópia de cada skill instalada. Se você já tinha alguma dessas skills solta na sua conta ou na pasta de usuário, remova antes de instalar o plugin.
 
