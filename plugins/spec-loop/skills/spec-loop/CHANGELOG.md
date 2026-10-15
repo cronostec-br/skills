@@ -31,3 +31,4 @@
 ## 2026-10-15
 
 - Verificação: na esteira, os freios (passo 1) são do `aceite.sh --sem-verificacao`, rodado junto com o verificador; o verificador não roda a suíte e aceita uma base de reverificação (`verificacao_commit`). Nível 2 dos testes passa para o `aceite.sh`, com o ponta a ponta da fatia.
+- Testes: o nível 3 (suíte completa) roda só na integração, nunca dentro da fatia.

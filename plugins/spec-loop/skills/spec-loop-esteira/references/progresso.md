@@ -5,6 +5,9 @@ Visão geral em `docs/esteira/`:
 - `progresso.json`: estado geral. Escrito pela preparação, fase A, fase C e encerramento.
 - `estado/F07.json`: estado de cada fatia. A fase B escreve o da sua fatia; é assim que fatias paralelas reportam sem disputar arquivo.
 - `progresso.md`: a visão para o humano, regenerada a partir dos dois a cada fase. Abra no editor com pré-visualização, ou `watch -n 60 head -40 docs/esteira/progresso.md`.
+- `progresso-historico.md`: o texto das ondas antigas, mais nova no topo. Nada se apaga: sai do `progresso.md` e entra aqui.
+
+**Tamanho do `progresso.md`.** Ele guarda o cabeçalho, as tabelas e o texto só das 3 últimas ondas (e de pausa ou reabertura ainda em curso). Ao escrever a seção de uma onda nova, a fase C move as seções além dessas para o topo do `progresso-historico.md`. Motivo: na execução do MagiCRM o arquivo chegou a 285 KB e 95 seções, e a fase C o lia e reescrevia de 5 a 10 vezes por ciclo.
 
 ## Percentual
 

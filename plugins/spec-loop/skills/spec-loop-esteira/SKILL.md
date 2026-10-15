@@ -102,7 +102,7 @@ O script chama `claude -p "/goal <goals/F07.md>"` na `pasta` da fatia, com `ESTE
 
 1. **Implementar**, com o peso da tabela acima, lendo o `AGENTS.md` de cada projeto que alterar. No squad: `dados` (seção 8), `backend` (seções 5 a 7) e, assim que o contrato estiver gerado, `frontend` (seção 9) em paralelo ao resto do backend. Cada agente recebe só ponteiros e devolve até dez linhas.
    **Subagentes sempre em primeiro plano** (nunca `run_in_background`). Para paralelizar, várias chamadas na mesma mensagem, que bloqueiam até todas voltarem. O goal roda em `claude -p`: quando um turno termina esperando tarefa em segundo plano, o processo encerra e mata os agentes, e a fatia perde a tentativa.
-2. **Testes durante a implementação:** só os afetados e os da fatia. Lint, typecheck e o aceite completo ficam para o fim, uma vez.
+2. **Testes durante a implementação:** só os afetados e os da fatia. Lint, typecheck e o aceite completo ficam para o fim, uma vez. **A fase B nunca roda a suíte inteira** (`CMD_SUITE_COMPLETA`, o runner de testes sem filtro, todos os ponta a ponta): a fase C já roda a suíte completa depois de integrar, e regressão achada lá vira fatia de correção. Rodar nas duas custava de 5 a 12 min por fatia G. Exceção só quando a spec ou o `workspace.md` pedem um conjunto maior por um motivo que a suíte da fase C não cobre.
 3. **Não tocar documento compartilhado.** Nada no repositório de specs muda na fase B, exceto `estado/F07.json` e `aprendizados/F07.md` em `$ESTEIRA_RAIZ/docs/esteira/`, sem commit. Referências também não mudam. Termo novo, invariante, decisão estrutural e qualquer outro aprendizado vão para o arquivo de aprendizado, já classificados. O código pode usar o termo novo; o verificador lê esse arquivo como extensão do domínio. Sem aprendizado, o arquivo tem uma linha: `Sem aprendizado: <motivo>`.
 4. **Commit** `F07: <nome>` em cada projeto alterado, no branch `esteira/F07`, **antes** de verificar: o verificador lê o diff commitado, e o cache do `aceite.sh`, que só grava com árvore limpa, vale para o fechamento.
 5. **Freios e verificação juntos.** Numa mesma mensagem, em primeiro plano, duas frentes: `./aceite.sh F07 --fase b --sem-verificacao` (testes da fatia, testes afetados desde a base, lint, typecheck, ponta a ponta da fatia e as conferências mecânicas; termina com `TESTES OK`, nunca com `ACEITE OK`) e o subagente `verificador` (ou as lentes da multilente), sem nada da conversa da implementação, com o `commit_inicio` de cada projeto para ler os diffs. **O verificador não roda a suíte**: os freios são do aceite, e o verificador só roda um teste isolado quando precisa provar um exemplo ou uma invariante. O tempo da etapa é o maior dos dois, não a soma.
@@ -123,9 +123,9 @@ Roda no repositório de specs; os projetos estão em `..`. Para cada fatia da on
 6. **Propagar** para as specs ainda não implementadas.
 7. Commit `F07: integração` no repositório de specs, status `implementada` no `escopo.md`, na spec e no `progresso.json`, com duração, custo e tempo de testes. `./esteira-worktree.sh remover F07`.
 
-Depois de integrar a onda: **suíte completa** (`CMD_SUITE_COMPLETA` em cada projeto) se a onda teve mais de uma fatia, se alguma mexeu em migration, seed, fixture ou código compartilhado, ou se é a vez pela política. Falhou: descobrir pelos commits qual fatia quebrou e registrar fatia de correção no `escopo.md`. Correção de regressão é sempre permitida.
+Depois de integrar a onda: **suíte completa** (`CMD_SUITE_COMPLETA` em cada projeto; é o único lugar da esteira onde ela roda, e pode rodar enquanto o aprendizado é aplicado, desde que a sessão espere o resultado antes de terminar) se a onda teve mais de uma fatia, se alguma mexeu em migration, seed, fixture ou código compartilhado, ou se é a vez pela política. Falhou: descobrir pelos commits qual fatia quebrou e registrar fatia de correção no `escopo.md`. Correção de regressão é sempre permitida.
 
-Por fim: somar custos, conferir o orçamento total da política (estourou: `situacao: orcamento_esgotado`), atualizar `progresso.md`, `resumo_curto`, limpar `onda` e **executar a fase A na mesma sessão**: o domínio, o escopo e o aprendizado recém-aplicado já estão no contexto, e uma sessão nova gastaria minutos relendo tudo.
+Por fim: somar custos, conferir o orçamento total da política (estourou: `situacao: orcamento_esgotado`), atualizar `progresso.md` (só as 3 últimas ondas em texto; as anteriores vão para `progresso-historico.md`, ver `references/progresso.md`), `resumo_curto`, limpar `onda` e **executar a fase A na mesma sessão**: o domínio, o escopo e o aprendizado recém-aplicado já estão no contexto, e uma sessão nova gastaria minutos relendo tudo.
 
 ### Encerramento
 
@@ -171,5 +171,6 @@ Gatilhos e ritual em `references/advisor.md`. Vale para o orquestrador e para o 
 - Inventar exemplo numérico.
 - Implementar item do não escopo.
 - Decidir algo estrutural fora da política.
-- Recriar o banco, ou rodar a suíte completa fora dos gatilhos.
+- Recriar o banco, ou rodar a suíte completa fora dos gatilhos, ou na fase B.
+- Deixar o `progresso.md` crescer com o histórico de todas as ondas.
 - Reescrever histórico (use `revert`), `reset --hard`, push ou deploy. Para limpar checkout, `git stash -u`.
