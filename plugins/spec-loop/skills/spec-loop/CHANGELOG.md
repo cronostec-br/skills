@@ -27,3 +27,7 @@
 
 - Testes prontos para execução paralela: modelo nomeado pelo hash, trava na construção, nome provisório até o fim, clones com prefixo da execução, limpeza só dos próprios clones. Regra geral em `references/testes.md`, implementação na referência de stack.
 - `AGENTS.md` ganhou a seção "Execução paralela": portas e recursos por `ESTEIRA_SLOT`, estado da esteira sempre na raiz.
+
+## 2026-10-15
+
+- Verificação: na esteira, os freios (passo 1) são do `aceite.sh --sem-verificacao`, rodado junto com o verificador; o verificador não roda a suíte e aceita uma base de reverificação (`verificacao_commit`). Nível 2 dos testes passa para o `aceite.sh`, com o ponta a ponta da fatia.

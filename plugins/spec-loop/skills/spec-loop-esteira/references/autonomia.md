@@ -30,8 +30,8 @@ Cada degrau só é usado quando o anterior não resolveu. O estado da fatia guar
 
 | Degrau | Quando | O que fazer |
 |---|---|---|
-| 0. Forma | Falha só de forma: texto, nome, comentário, README, mensagem, formatação, lint | Corrigir e reverificar a mesma árvore. **Não conta como reprovação.** |
-| 1. Correção | Reprovação de comportamento (regra, invariante, exemplo, segurança, estado de tela) | Devolver o relatório a quem implementou a camada. Na segunda, advisor antes de devolver. |
+| 0. Forma | Falha só de forma: texto, nome, comentário, README, mensagem, formatação, lint | Corrigir, commit e reverificar só a lente que apontou, a partir do `verificacao_commit`, com o `aceite.sh --sem-verificacao` na mesma mensagem. **Não conta como reprovação.** |
+| 1. Correção | Reprovação de comportamento (regra, invariante, exemplo, segurança, estado de tela) | Devolver o relatório a quem implementou a camada. Na segunda, advisor antes de devolver. Reverificar só as lentes que reprovaram, a partir do `verificacao_commit`. |
 | 2. Replanejar | Reprovações de comportamento chegaram ao limite da política (linha "Reprovações antes de bloquear" ou "antes de escalar") | Advisor com todos os relatórios. Novo plano para o que falha (reescrever a parte, trocar a abordagem, simplificar). Implementar e verificar de novo com todas as lentes, do zero. O contador de reprovações recomeça. |
 | 3. Nova tentativa | O goal terminou sem aceite (tempo, turnos, retomadas, erro) | Na fase C: commit `F07: WIP, tentativa N` no branch, preservar o branch, fatia para `pronta`. A próxima tentativa **continua do branch** (mesmo `commit_inicio`), com o plano do advisor no goal. Nunca descartar o trabalho. |
 | 4. Quebrar | Duas tentativas sem aceite | Quebrar a fatia em fatias menores (a política permite), cada uma com parte dos critérios e dos exemplos, sem perder nenhum. Ajustar dependências no `escopo.md`; o código do branch vira ponto de partida da primeira parte. |

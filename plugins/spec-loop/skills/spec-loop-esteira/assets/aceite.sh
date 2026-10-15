@@ -5,20 +5,24 @@
 # Workspace com vários repositórios: o repositório de specs (raiz da esteira, onde este script mora) e os
 # projetos de código lado a lado (PROJETOS no aceite.conf). Cada projeto tem a sua base de commit.
 #
-# Uso: ./aceite.sh F07 --fase b|c [--dir <pasta com os projetos>] [--base <repo>=<hash>,<repo>=<hash>]
+# Uso: ./aceite.sh F07 --fase b|c [--sem-verificacao] [--dir <pasta com os projetos>] [--base <repo>=<hash>,<repo>=<hash>]
 #   fase b: onde o goal trabalhou (estado .pasta); base = .commit_inicio do estado
 #   fase c: nos checkouts principais, depois do merge; base = .base_integracao do estado ou --base
+#   --sem-verificacao: os freios (testes, lint, typecheck, ponta a ponta) e as conferências mecânicas, sem o
+#     passo 8; roda em paralelo com o verificador, logo depois do commit. Termina com "TESTES OK", nunca com
+#     "ACEITE OK": o aceite completo roda depois de gravar a verificação e sai do cache.
 #
 # Cache: testes, lint e typecheck aprovados ficam guardados pela árvore (conteúdo) de todos os projetos.
 # Mesma árvore, mesmo resultado: o fechamento da fase B e a fase C de uma fatia cuja main não andou
 # não rodam tudo de novo. Qualquer mudança de código, em qualquer projeto, invalida o cache.
 set -uo pipefail
 
-F="${1:?uso: aceite.sh F07 --fase b|c [--dir <pasta>] [--base repo=hash,...]}"; shift
-FASE="b"; BASE_ARG=""; DIRP=""
+F="${1:?uso: aceite.sh F07 --fase b|c [--sem-verificacao] [--dir <pasta>] [--base repo=hash,...]}"; shift
+FASE="b"; BASE_ARG=""; DIRP=""; SEM_VERIFICACAO=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --fase) FASE="$2"; shift 2 ;;
+    --sem-verificacao) SEM_VERIFICACAO=1; shift ;;
     --base) BASE_ARG="$2"; shift 2 ;;
     --dir) DIRP="$2"; shift 2 ;;
     *) echo "argumento desconhecido: $1"; exit 2 ;;
@@ -117,10 +121,15 @@ for P in $AFETADOS; do
   if [ -z "$BASE" ]; then falha "$P: sem commit base"; continue; fi
   if [ ! -f "$PD/package.json" ] && [ -z "${CMD_TESTES_FATIA##npm*}" ]; then falha "$P: sem package.json"; continue; fi
 
-  # 3. Testes da fatia, lint e typecheck
+  # 3. Testes da fatia, testes afetados pelo diff desde a base (nível 2), lint, typecheck e o ponta a ponta
+  # da fatia. Os freios são todos daqui: o verificador só julga e não roda a suíte.
   roda "$P: testes da fatia ($F)" "$PD" "$CMD_TESTES_FATIA \"$F\""
+  [ -n "${CMD_TESTES_AFETADOS:-}" ] && roda "$P: testes afetados desde a base" "$PD" "$CMD_TESTES_AFETADOS $BASE"
   roda "$P: lint" "$PD" "$CMD_LINT"
   roda "$P: typecheck" "$PD" "$CMD_TYPECHECK"
+  if [ -n "${CMD_E2E_FATIA:-}" ] && [ -d "$PD/${E2E_DIR:-e2e}" ] && grep -rqE "test(\.[a-z]+)?\([\"'\`]$F([^0-9]|$)" "$PD/${E2E_DIR:-e2e}" 2>/dev/null; then
+    roda "$P: ponta a ponta da fatia ($F)" "$PD" "$CMD_E2E_FATIA \"$F\""
+  fi
 
   # 4. Testes de outras fatias não foram alterados nem removidos
   # shellcheck disable=SC2086
@@ -129,7 +138,10 @@ for P in $AFETADOS; do
 
   # 5. Tudo commitado
   if [ -z "$(git -C "$PD" status --porcelain)" ]; then ok "$P: árvore limpa"; else falha "$P: há alterações não commitadas"; fi
-  if git -C "$PD" log --format=%s "$BASE"..HEAD | grep -qE "^$F:"; then ok "$P: commit da fatia"; COMMIT_FATIA=1; fi
+  # Saída lida inteira antes do grep: com pipefail, o grep -q fecharia o pipe e o SIGPIPE do git log
+  # viraria falha (F73).
+  ASSUNTOS="$(git -C "$PD" log --format=%s "$BASE"..HEAD)"
+  if grep -qE "^$F:" <<< "$ASSUNTOS"; then ok "$P: commit da fatia"; COMMIT_FATIA=1; fi
 done
 for P in $PROJETOS; do
   grep -qw "$P" <<< "$AFETADOS" && continue
@@ -153,7 +165,11 @@ fi
 AP="$RAIZ/docs/esteira/aprendizados/$F.md"
 if [ -s "$AP" ]; then ok "aprendizado registrado"; else falha "falta $AP (ou a linha \"Sem aprendizado: <motivo>\")"; fi
 
-# 8. Verificação aprovada registrada
+# 8. Verificação aprovada registrada (fora do modo --sem-verificacao, que roda junto com o verificador)
+if [ "$SEM_VERIFICACAO" -eq 1 ]; then
+  if [ "$falhas" -eq 0 ]; then echo "TESTES OK $F (verificação à parte; o aceite completo vem depois dela)"; exit 0; fi
+  echo "TESTES FALHARAM $F ($falhas falhas)"; exit 1
+fi
 if jq -e '.verificacao == "APROVADA"' "$ESTADO_F" > /dev/null 2>&1; then ok "verificação aprovada"; else falha "verificação não registrada como APROVADA em $ESTADO_F"; fi
 
 if [ "$falhas" -eq 0 ]; then echo "ACEITE OK $F"; exit 0; fi

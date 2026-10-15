@@ -14,7 +14,7 @@ Não recebe: a conversa da implementação, resumo de quem implementou, nem expl
 
 ## O que ele faz, nesta ordem
 
-1. **Freios.** Roda lint, typecheck e os testes do nível 2 (afetados pelo diff da fatia), ou do nível 3 se a fatia mexeu em migration, seed, fixture ou código compartilhado. Ver `testes.md`. Falhou, reprova e para aqui.
+1. **Freios.** Lint, typecheck, testes do nível 2 (afetados pelo diff da fatia) e o ponta a ponta da fatia. Ver `testes.md`. **Na esteira, quem roda é o `aceite.sh --sem-verificacao`, na mesma mensagem que o verificador**, e o orquestrador consolida: o verificador não roda a suíte e escreve `Freios: no aceite.sh`. Ele só roda um teste isolado (um arquivo, ou `-t "F07 E3"`) quando precisa provar um exemplo ou uma invariante que a leitura não prova. Fora da esteira, sem aceite, o verificador roda os freios; falhou, reprova e para aqui.
 2. **Exemplos.** Para cada linha da seção 6 da spec, encontra o teste correspondente pelo nome (`F07 E1`, `F07 E2`...) e confirma que ele testa exatamente aquela entrada e aquela saída. Teste ausente, teste que afrouxa o valor esperado ou teste que mocka o próprio cálculo conta como falha.
 3. **Critério de aceite.** Item por item, com evidência (arquivo, linha, saída de comando).
 4. **Entrega a mais.** Procura no diff qualquer comportamento, campo, tabela, endpoint ou tela que a spec não pede. Item listado em "Fora de escopo" implementado é falha grave.
@@ -23,6 +23,8 @@ Não recebe: a conversa da implementação, resumo de quem implementou, nem expl
 7. **Interface.** Cada tela da seção 9 existe, trata os estados listados e consome os endpoints indicados. O caminho principal tem teste de ponta a ponta.
 
 Em fatia marcada como crítica, a skill `spec-loop-esteira` roda esta verificação com várias lentes em paralelo.
+
+**Reverificação.** Com uma base (`verificacao_commit` por projeto), o verificador olha o diff dessa base até agora, os itens que reprovaram e o que esse diff tocar, não a fatia inteira de novo.
 
 ## Quando reprova
 
@@ -49,7 +51,7 @@ Responda no formato de relatório abaixo.
 Fatia: NN. <nome>
 Resultado: APROVADA | REPROVADA
 
-1. Freios: ok | falha (<comando>: <erro>)
+1. Freios: no aceite.sh | ok | falha (<comando>: <erro>)
 2. Exemplos: E1 ok | E2 falha (<motivo>) | ...
 3. Critério de aceite:
    - [x] <item> (<evidência>)

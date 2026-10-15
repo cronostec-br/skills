@@ -30,6 +30,8 @@ Também é fim legítimo, e só ele: a fatia registrada como "bloqueada" em esta
 
 Execução não interativa: subagentes e comandos sempre em primeiro plano; nunca termine um turno esperando tarefa em segundo plano.
 
+Fechamento pela fase B da skill: commit, `./aceite.sh <F07> --fase b --sem-verificacao` junto com o verificador, aceite completo do cache.
+
 Limite: <limite_turnos> turnos. Ao chegar perto, commite o que tem como "<F07>: WIP" e registre em estado/<F07>.json o plano do que falta; a próxima tentativa continua desse branch.
 ```
 
@@ -40,4 +42,5 @@ Limite: <limite_turnos> turnos. Ao chegar perto, commite o que tem como "<F07>: 
 - **Item 3** é o aceite da fatia nas palavras da spec.
 - **Item 4** é o que a fase C lê para saber que pode integrar.
 - **As restrições** barram entregar demais e mexer em documento compartilhado, que quebraria as fatias paralelas.
+- **O fechamento** põe freios e verificação em paralelo: o verificador julga, o `aceite.sh` testa, e nenhum dos dois espera o outro. Antes, cada lente rodava os mesmos testes, ao mesmo tempo e no mesmo banco, e o aceite rodava tudo de novo depois.
 - **O limite de turnos** impede uma fatia de consumir a esteira. O limite de tempo, aplicado pelo script, cobre o caso de turnos longos.

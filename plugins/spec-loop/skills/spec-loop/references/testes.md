@@ -7,7 +7,7 @@ O tempo de teste tem que ficar estável conforme o sistema cresce. Duas coisas o
 | Nível | Quando | O que roda |
 |---|---|---|
 | 1 | A cada mudança, durante a fatia | Testes relacionados aos arquivos alterados (pelo grafo de imports) e os testes da fatia (`F07`) |
-| 2 | Ao fechar a fatia, no verificador | Testes afetados pelo diff da fatia inteira, mais lint e typecheck |
+| 2 | Ao fechar a fatia, no `aceite.sh`, em paralelo com o verificador | Testes afetados pelo diff da fatia inteira, o ponta a ponta da fatia, mais lint e typecheck |
 | 3 | A cada 3 fatias, no fim, ou por gatilho | Suíte completa, em paralelo |
 
 Gatilho do nível 3: a fatia mexeu em migration, seed, fixture, model ou código compartilhado (autenticação, tratamento de erro, configuração). O grafo de imports não enxerga dependência via banco, então nesses casos "afetados" mente.

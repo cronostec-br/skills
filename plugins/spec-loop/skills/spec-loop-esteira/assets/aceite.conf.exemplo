@@ -20,6 +20,12 @@ TESTES_DIRS="src test tests e2e"
 CMD_TESTES_FATIA="npm run test:fatia --"
 CMD_LINT="npm run lint"
 CMD_TYPECHECK="npm run typecheck"
+# Nível 2: testes afetados pelo diff desde a base; o aceite.sh acrescenta o hash da base (vazio = não roda)
+CMD_TESTES_AFETADOS="npx vitest run --passWithNoTests --changed"
+# Ponta a ponta da fatia: roda no projeto que tem E2E_DIR com teste cujo título começa pelo ID da fatia
+# (vazio = não roda); o aceite.sh acrescenta o ID
+E2E_DIR="e2e"
+CMD_E2E_FATIA="npm run e2e -- --grep"
 CMD_INSTALAR="npm ci"
 CMD_SUITE_COMPLETA="npm run test:completo"
 # Arquivo de lock: igual ao da branch principal permite clonar node_modules em vez de instalar (pasta isolada)

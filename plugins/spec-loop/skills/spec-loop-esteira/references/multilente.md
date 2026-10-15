@@ -13,7 +13,9 @@ Mais uma lente por consultor listado na spec (financeiro, integrações...).
 
 ## Como rodar
 
-Chame um subagente `verificador` por lente, em paralelo, preenchendo a linha de lente do template com o foco e o que procurar. Cada um segue o roteiro normal de verificação e reporta só falhas com evidência.
+Depois do commit da fatia, numa mesma mensagem: `./aceite.sh F07 --fase b --sem-verificacao` e um subagente `verificador` por lente, preenchendo a linha de lente do template com o foco e o que procurar. Cada um segue o roteiro normal de verificação e reporta só falhas com evidência. **Nenhuma lente roda a suíte**: os freios (testes, lint, typecheck, ponta a ponta) são do aceite, que roda uma vez para todas. Lentes rodando os mesmos testes ao mesmo tempo, no mesmo banco e nas mesmas portas, multiplicavam o tempo e criavam instabilidade.
+
+Reverificação depois de corrigir: o aceite e **só as lentes que reprovaram**, com o `verificacao_commit` (commit verificado por projeto, em `estado/F07.json`) como base do diff. Todas as lentes do zero só no degrau 2 de `autonomia.md` (replanejar).
 
 O orquestrador consolida: une as falhas, remove duplicadas, e qualquer falha de qualquer lente reprova a fatia. Não existe voto: uma lente que acha problema real basta.
 

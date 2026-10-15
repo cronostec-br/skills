@@ -104,11 +104,12 @@ O script chama `claude -p "/goal <goals/F07.md>"` na `pasta` da fatia, com `ESTE
    **Subagentes sempre em primeiro plano** (nunca `run_in_background`). Para paralelizar, várias chamadas na mesma mensagem, que bloqueiam até todas voltarem. O goal roda em `claude -p`: quando um turno termina esperando tarefa em segundo plano, o processo encerra e mata os agentes, e a fatia perde a tentativa.
 2. **Testes durante a implementação:** só os afetados e os da fatia. Lint, typecheck e o aceite completo ficam para o fim, uma vez.
 3. **Não tocar documento compartilhado.** Nada no repositório de specs muda na fase B, exceto `estado/F07.json` e `aprendizados/F07.md` em `$ESTEIRA_RAIZ/docs/esteira/`, sem commit. Referências também não mudam. Termo novo, invariante, decisão estrutural e qualquer outro aprendizado vão para o arquivo de aprendizado, já classificados. O código pode usar o termo novo; o verificador lê esse arquivo como extensão do domínio. Sem aprendizado, o arquivo tem uma linha: `Sem aprendizado: <motivo>`.
-4. **Verificar** com o subagente `verificador` (ou multilente), sem nada da conversa da implementação, passando o `commit_inicio` de cada projeto para ele ler os diffs. Reprovou: seguir a escada de `references/autonomia.md`. Falha só de forma (texto, nome, README, comentário) se corrige e reverifica sem contar como reprovação; reprovação de comportamento volta a quem implementou a camada, com advisor na segunda; no limite da política, replanejar com o advisor e verificar de novo do zero (degrau 2), **nunca bloquear**. Registrar cada reprovação (passo do roteiro, motivo, se é de forma ou de comportamento) e o degrau em `estado/F07.json`.
-5. **Commit** `F07: <nome>` em cada projeto alterado, no branch `esteira/F07`.
-6. **Aceite:** `./aceite.sh F07 --fase b`. Falhou: corrigir e repetir do passo que falhou.
-7. Gravar `status: aceita` em `estado/F07.json`.
-8. **Bloco de fechamento:** rodar de novo e mostrar na conversa a saída do `aceite.sh` (o cache torna isso imediato quando nada mudou) e a última linha do relatório do verificador. O avaliador do `/goal` só enxerga a conversa.
+4. **Commit** `F07: <nome>` em cada projeto alterado, no branch `esteira/F07`, **antes** de verificar: o verificador lê o diff commitado, e o cache do `aceite.sh`, que só grava com árvore limpa, vale para o fechamento.
+5. **Freios e verificação juntos.** Numa mesma mensagem, em primeiro plano, duas frentes: `./aceite.sh F07 --fase b --sem-verificacao` (testes da fatia, testes afetados desde a base, lint, typecheck, ponta a ponta da fatia e as conferências mecânicas; termina com `TESTES OK`, nunca com `ACEITE OK`) e o subagente `verificador` (ou as lentes da multilente), sem nada da conversa da implementação, com o `commit_inicio` de cada projeto para ler os diffs. **O verificador não roda a suíte**: os freios são do aceite, e o verificador só roda um teste isolado quando precisa provar um exemplo ou uma invariante. O tempo da etapa é o maior dos dois, não a soma.
+6. **Consolidar.** Freio falhou ou verificação reprovou: seguir a escada de `references/autonomia.md`. Falha só de forma (texto, nome, README, comentário) se corrige e reverifica sem contar como reprovação; reprovação de comportamento volta a quem implementou a camada, com advisor na segunda; no limite da política, replanejar com o advisor e verificar de novo do zero (degrau 2), **nunca bloquear**. Depois de corrigir: commit, gravar em `estado/F07.json` o `verificacao_commit` (o commit verificado, por projeto) e repetir o passo 5 com o aceite e **só a lente que reprovou**, olhando `verificacao_commit..HEAD` e os itens reprovados; o aceite cobre o resto de forma mecânica. Só o degrau 2 volta a todas as lentes. Registrar cada reprovação (passo do roteiro, motivo, se é de forma ou de comportamento) e o degrau em `estado/F07.json`.
+7. **Aceite:** aprovada, gravar `verificacao: APROVADA` e rodar `./aceite.sh F07 --fase b`. A árvore é a dos freios, então os testes saem do cache em segundos e o script imprime `ACEITE OK`. Falhou: corrigir e voltar ao passo 5.
+8. Gravar `status: aceita` em `estado/F07.json`.
+9. **Bloco de fechamento:** rodar de novo e mostrar na conversa a saída do `aceite.sh` (o cache torna isso imediato quando nada mudou) e a última linha do relatório do verificador. O avaliador do `/goal` só enxerga a conversa.
 
 ### Fase C: integrar a onda (e planejar a próxima)
 
@@ -161,6 +162,8 @@ Gatilhos e ritual em `references/advisor.md`. Vale para o orquestrador e para o 
 - Subagente ou comando em segundo plano dentro do goal, ou terminar turno com "volto quando terminarem".
 - Goal sem os critérios de aceite escritos nele.
 - Dar a fatia por aceita sem `ACEITE OK` do script e aprovação do verificador.
+- Verificador rodando a suíte, os ponta a ponta ou `--changed`, ou freios e verificação em sequência: os freios são do `aceite.sh --sem-verificacao`, na mesma mensagem que o verificador.
+- Reverificar todas as lentes do zero fora do degrau 2.
 - Criar worktree para onda de uma fatia, ou criar e remover worktree sem o `esteira-worktree.sh`.
 - Tocar documento compartilhado ou referência na fase B.
 - Escrever estado dentro de projeto ou worktree em vez de `$ESTEIRA_RAIZ`.

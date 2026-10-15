@@ -20,6 +20,7 @@
   "tentativas_goal": 1,
   "sozinha": false,
   "verificacao": null,
+  "verificacao_commit": { "meu-sistema-api": "c4d5e6f", "meu-sistema-frontend": "1a2b3c4" },
   "reprovacoes": [
     { "passo": "2. Exemplos", "motivo": "F09 E3 testava saldo antes do estorno" }
   ],

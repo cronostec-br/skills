@@ -40,3 +40,9 @@
 - Trabalho nunca descartado: tentativa sem aceite vira commit WIP no branch, `remover --manter-branch`, e a próxima tentativa continua dele; `criar` calcula o `commit_inicio` pelo merge-base com a principal.
 - `esteira.sh`: três ciclos sem avanço disparam uma sessão de diagnóstico do ambiente em vez de sair; só seis encerram com `erro`. Reconhece `concluida_com_pendencias`.
 - Pendência: o modelo de política da `spec-loop-entrevista` ainda chama a linha de "Reprovações antes de bloquear"; a esteira a lê como "antes de escalar".
+
+## 2026-10-15
+
+- Freios e verificação em paralelo no fechamento da fase B: commit antes de verificar; numa mesma mensagem, `aceite.sh --sem-verificacao` (novo modo: tudo menos o passo 8, termina com `TESTES OK`, nunca `ACEITE OK`) e o verificador ou as lentes; aprovada, o aceite completo sai do cache. O verificador não roda mais a suíte, só um teste isolado quando precisa provar um exemplo. Motivo: na execução do MagiCRM (F60, F79, F80) cada lente rodava os mesmos testes ao mesmo tempo, no mesmo banco, de 7 a 17 min de testes por fatia só dentro dos verificadores, e o aceite rodava tudo de novo depois.
+- Reverificação focada: depois de corrigir, o aceite e só as lentes que reprovaram, com o `verificacao_commit` (novo campo do estado) como base do diff; todas as lentes do zero só no degrau 2. Motivo: a F79 teve 12 chamadas de verificador, quase todas rodadas completas repetidas.
+- `aceite.sh` passa a rodar o nível 2 (`CMD_TESTES_AFETADOS`, com o hash da base) e o ponta a ponta da fatia (`CMD_E2E_FATIA`, `E2E_DIR`), antes só cobertos pelo verificador, que na prática rodava arquivos soltos. Porta o ajuste do SIGPIPE no `git log | grep -q` (F73 do MagiCRM).
