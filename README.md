@@ -60,3 +60,7 @@ Para testar um plugin direto da pasta, sem instalar:
 ```
 claude --plugin-dir ./plugins/spec-loop
 ```
+
+## Licença
+
+[MIT](LICENSE).
