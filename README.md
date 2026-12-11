@@ -63,7 +63,9 @@ meu-sistema/
   meu-sistema-frontend/    código do frontend
 ```
 
-Crie a pasta e o repositório de specs. Os repositórios de código podem já existir ou nascer vazios. Abra o Claude Code dentro do repositório de specs.
+Crie a pasta e o repositório de specs. Os repositórios de código podem já ter código ou estar começando, mas cada um precisa de pelo menos um commit na branch principal, porque a esteira cria os branches das fatias a partir dele. Abra o Claude Code dentro do repositório de specs.
+
+A entrevista também roda no app Claude: nesse caso, ela entrega os arquivos para você colocar no repositório de specs. A esteira roda só no Claude Code.
 
 ### Passo 2: escrever o briefing
 
@@ -96,7 +98,7 @@ Ela percorre doze temas fixos para que nada fique de fora: atores e permissões,
 
 ### Passo 4: o que a entrevista entrega
 
-Com a sua confirmação, ela gera no repositório de specs:
+Com a sua confirmação, ela gera os arquivos abaixo. O `AGENTS.md` fica na raiz de cada projeto de código, e todo o resto vai para o repositório de specs.
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -106,11 +108,11 @@ Com a sua confirmação, ela gera no repositório de specs:
 | `docs/politica-esteira.md` | O que a esteira pode decidir sozinha, os limites de tempo, de turnos e de orçamento, e quantas fatias rodam em paralelo. |
 | `docs/specs/<area>/NN-nome.md` | Uma spec por fatia. |
 | `.claude/agents/` | O squad de agentes: backend, frontend, dados, verificador e consultores. |
-| `AGENTS.md` | Comandos de instalar, testar e rodar, e as regras do método, para cada projeto. |
+| `AGENTS.md` | Os comandos de instalar, testar e rodar do projeto e as regras do método. |
 
-**Fatia** é um pedaço vertical do sistema: atravessa dados, backend e tela, e entrega algo que se usa de ponta a ponta. Cabe numa sessão de trabalho. A primeira fatia é sempre a de maior risco, para revelar cedo se o modelo de domínio aguenta.
+**Fatia** é um pedaço vertical do sistema: atravessa dados, backend e tela, e entrega algo que se usa de ponta a ponta. Cabe numa sessão de trabalho. A ordem é por risco: as primeiras fatias são a fundação mínima (como autenticação e a entidade central) e a de maior incerteza, para revelar cedo se o modelo de domínio aguenta.
 
-Cada spec de fatia termina em duas seções que viram teste:
+Cada spec de fatia tem duas seções que viram teste:
 
 - **Exemplos verificáveis.** Numa fatia com cálculo, é uma tabela de entradas e saídas esperadas, cobrindo o caso normal, os limites e um caso que deve falhar. Numa fatia sem cálculo, são cenários com o estado antes e o estado depois. Esses números são decisão sua, e a esteira nunca os inventa.
 - **Critério de aceite.** Uma lista de itens que uma máquina consegue verificar, sem nada subjetivo como "deve ser rápido".
@@ -155,10 +157,10 @@ Requisitos: Claude Code com `/goal`, `jq`, `git` e Docker de pé quando houver b
 
 ### Passo 7: o que a esteira faz em loop
 
-A esteira agrupa as fatias em **ondas**. As fatias de uma onda não dependem umas das outras e rodam ao mesmo tempo. Cada onda passa por três fases:
+A entrevista define as fatias, a ordem e as dependências entre elas. Na hora de rodar, a esteira agrupa as fatias em **ondas**: as fatias de uma onda não dependem umas das outras e rodam ao mesmo tempo, cada uma no próprio worktree. Na prática, muitas ondas têm uma fatia só, porque o paralelismo depende das dependências, da área de domínio e da política. Cada onda passa por três fases:
 
 1. **Planejar (fase A).** Escolhe as fatias que já podem rodar, refina as specs com o que as fatias anteriores ensinaram e transforma cada uma num `/goal` do Claude Code. A condição de parada do goal é o aceite da fatia.
-2. **Implementar (fase B).** Para cada fatia, um agente implementa, roda os testes, chama o verificador e corrige o que for reprovado. Esse ciclo se repete **até o `aceite.sh` e o verificador aprovarem**. Se a fatia empaca, a esteira sobe uma escada: tenta de novo com um plano revisto, depois quebra a fatia em duas, depois simplifica e, por último, adia. Ela nunca para para perguntar nada a você.
+2. **Implementar (fase B).** Para cada fatia, um agente implementa, roda os testes, chama o verificador e corrige o que for reprovado. Esse ciclo se repete **até o `aceite.sh` e o verificador aprovarem**. Se a fatia empaca, a esteira sobe uma escada: tenta de novo com um plano revisto, depois quebra a fatia, depois simplifica e, por último, adia. Ela nunca para para perguntar nada a você.
 3. **Integrar (fase C).** Faz o merge de cada fatia aceita, roda a suíte completa quando necessário, registra no `dominio.md` e nas próximas specs o que a fatia ensinou e já planeja a onda seguinte.
 
 O laço termina quando todas as fatias estão implementadas e a suíte completa passa. Nesse ponto ele grava um relatório final e uma retrospectiva. A esteira faz commits, branches e merges só na sua máquina e nunca faz push nem deploy. Revisar e publicar continua sendo com você.
@@ -169,6 +171,8 @@ O laço termina quando todas as fatias estão implementadas e a suíte completa 
 - **Logs:** em `docs/esteira/logs/`, com um arquivo por fatia e por fase.
 - **Parar:** `kill $(cat docs/esteira/esteira.pid)`.
 - **Retomar:** rode `./esteira.sh` de novo. A esteira integra o que ficou aceito e recoloca na fila o que foi interrompido, sem perder trabalho.
+- **`erro`:** a preparação encontrou algo faltando na entrevista. Resolva o que o log indica e rode de novo.
+- **`orcamento_esgotado`:** o orçamento total da política acabou. Aumente o valor em `docs/politica-esteira.md` e rode de novo para continuar de onde parou.
 - **Fim:** com `concluida`, leia `progresso.md` e `retrospectiva.md`. Com `concluida_com_pendencias`, o relatório lista cada fatia que ficou de fora e o fato externo que falta para ela, como uma credencial ou a resposta de um terceiro.
 
 ## Estrutura
