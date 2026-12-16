@@ -102,11 +102,12 @@ Com a sua confirmação, ela gera os arquivos abaixo. O `AGENTS.md` fica na raiz
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `docs/dominio.md` | Glossário, entidades, invariantes numeradas (`INV-01`) e estados. É o vocabulário que todo código e toda spec usam. |
-| `docs/decisoes/` | Uma ADR por decisão de arquitetura. |
-| `docs/escopo.md` | O que entra e o que fica de fora, e a tabela de **fatias**: ordem, tamanho (P, M, G), dependências e se a fatia é crítica. Inclui também o checklist "pronto para a esteira". |
+| `docs/dominio.md` | Glossário, entidades, invariantes numeradas (`INV-LA2612161430-01`) e estados. É o vocabulário que todo código e toda spec usam. |
+| `docs/decisoes/` | Uma ADR por decisão de arquitetura (`ADR-LA2612161430-01-titulo.md`). |
+| `docs/escopo.md` | O recorte da versão, o que fica de fora dela e o checklist "pronto para a esteira" do ambiente. |
+| `docs/escopo/<prefixo>-<nome>.md` | Um por funcionalidade: o que entra e o que fica de fora, e a tabela de **fatias**, com ordem, tamanho (P, M, G), dependências e se a fatia é crítica. |
 | `docs/politica-esteira.md` | O que a esteira pode decidir sozinha, os limites de tempo, de turnos e de orçamento, e quantas fatias rodam em paralelo. |
-| `docs/specs/<area>/NN-nome.md` | Uma spec por fatia. |
+| `docs/specs/<area>/<prefixo>-NN-nome.md` | Uma spec por fatia. |
 | `.claude/agents/` | O squad de agentes: backend, frontend, dados, verificador e consultores. |
 | `AGENTS.md` | Os comandos de instalar, testar e rodar do projeto e as regras do método. |
 
@@ -117,11 +118,17 @@ Cada spec de fatia tem duas seções que viram teste:
 - **Exemplos verificáveis.** Numa fatia com cálculo, é uma tabela de entradas e saídas esperadas, cobrindo o caso normal, os limites e um caso que deve falhar. Numa fatia sem cálculo, são cenários com o estado antes e o estado depois. Esses números são decisão sua, e a esteira nunca os inventa.
 - **Critério de aceite.** Uma lista de itens que uma máquina consegue verificar, sem nada subjetivo como "deve ser rápido".
 
-Ao final, confira o checklist "pronto para a esteira" do `escopo.md`. O que estiver faltando ali é com você, não com a esteira.
+Ao final, confira o checklist "pronto para a esteira" do `escopo.md` e o da funcionalidade. O que estiver faltando ali é com você, não com a esteira.
+
+#### Identificadores e trabalho em equipe
+
+Cada entrevista especifica uma **funcionalidade**, que recebe um prefixo com as iniciais de quem a abriu e o momento da criação (`AAMMDDHHMM`). Lucas Amaral, em 16/12/2026 às 14:30, abre a funcionalidade `LA2612161430`. Fatias, ADRs e invariantes dela usam esse prefixo, com uma sequência própria: `LA2612161430-01`, `ADR-LA2612161430-01`, `INV-LA2612161430-01`.
+
+Assim, duas pessoas especificando funcionalidades diferentes ao mesmo tempo, cada uma no seu clone, nunca criam o mesmo ID, e cada funcionalidade escreve o próprio arquivo de escopo, sem conflito de merge na tabela de fatias. O único arquivo compartilhado é o `dominio.md`: ali, conflito significa duas pessoas mexendo no mesmo conceito, e quem resolve são vocês. A esteira roda as funcionalidades da mais antiga para a mais nova e respeita as dependências entre elas. Projetos que já usavam `F07`, `0007-titulo.md` e `INV-07` mantêm esses IDs.
 
 ### Passo 5: como o critério de aceite vira teste
 
-Cada exemplo da spec tem um identificador (`E1`, `E2`...) e vira um teste automatizado com o mesmo nome. O exemplo `E3` da fatia `F07`, por exemplo, vira o teste `F07 E3 ...`. Assim a tabela da spec é, ao mesmo tempo, critério de aceite, teste e documentação, e dá para conferir linha a linha que tudo foi implementado.
+Cada exemplo da spec tem um identificador (`E1`, `E2`...) e vira um teste automatizado com o mesmo nome. O exemplo `E3` da fatia `LA2612161430-07`, por exemplo, vira o teste `LA2612161430-07 E3 ...`. Assim a tabela da spec é, ao mesmo tempo, critério de aceite, teste e documentação, e dá para conferir linha a linha que tudo foi implementado.
 
 Cada tipo de exemplo vira um tipo de teste, para a bateria continuar rápida mesmo com dezenas de fatias:
 
@@ -133,7 +140,7 @@ Cada tipo de exemplo vira um tipo de teste, para a bateria continuar rápida mes
 
 Uma fatia só é aceita quando duas provas independentes concordam:
 
-1. **`aceite.sh`**: um script que confere mecanicamente que cada exemplo tem teste, que os testes da fatia e os afetados passam, e que lint, typecheck e o ponta a ponta estão verdes. Termina com `ACEITE OK F07`.
+1. **`aceite.sh`**: um script que confere mecanicamente que cada exemplo tem teste, que os testes da fatia e os afetados passam, e que lint, typecheck e o ponta a ponta estão verdes. Termina com `ACEITE OK LA2612161430-07`.
 2. **Verificador**: um agente em sessão limpa, que não viu a implementação, compara o código com a spec. Ele reprova tanto o que faltou quanto o que foi entregue a mais, como algo do "fora de escopo".
 
 ### Passo 6: preparar e iniciar a esteira

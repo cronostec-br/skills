@@ -12,27 +12,27 @@ O avaliador pode concluir que a condição é impossível. A fatia não para por
 ## Modelo
 
 ```
-Use a skill spec-loop-esteira, fase B, para implementar a fatia <F07> (<nome>), tamanho <P|M|G>, spec em <<sistema>-specs/docs/specs/area/07-nome.md>, projetos afetados <api, frontend>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/. Você está em <pasta> (modo <direto|isolado>): cada projeto é um repositório no branch esteira/<F07>; commit_inicio por projeto em estado/<F07>.json.
+Use a skill spec-loop-esteira, fase B, para implementar a fatia <LA2612161430-07> (<nome>), tamanho <P|M|G>, spec em <<sistema>-specs/docs/specs/area/LA2612161430-07-nome.md>, projetos afetados <api, frontend>. O estado da esteira fica em $ESTEIRA_RAIZ/docs/esteira/. Você está em <pasta> (modo <direto|isolado>): cada projeto é um repositório no branch esteira/<LA2612161430-07>; commit_inicio por projeto em estado/<LA2612161430-07>.json.
 
 A fatia só está concluída quando a conversa mostrar, depois da última alteração de código:
 
-1. A saída de `./aceite.sh <F07> --fase b` terminando com a linha "ACEITE OK <F07>".
-2. O relatório do verificador da <F07> com "Resultado: APROVADA".
+1. A saída de `./aceite.sh <LA2612161430-07> --fase b` terminando com a linha "ACEITE OK <LA2612161430-07>".
+2. O relatório do verificador da <LA2612161430-07> com "Resultado: APROVADA".
 3. Cada critério de aceite abaixo marcado com a evidência (teste, arquivo ou saída de comando):
    - <critério 1>
    - <critério 2>
    - <...>
-4. A saída de `jq -r .status "$ESTEIRA_RAIZ/docs/esteira/estado/<F07>.json"` igual a "aceita".
+4. A saída de `jq -r .status "$ESTEIRA_RAIZ/docs/esteira/estado/<LA2612161430-07>.json"` igual a "aceita".
 
-Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; algo no repositório de specs ou numa referência foi alterado (dominio.md, ADRs, escopo.md, outras specs, design system); o banco de teste foi recriado; alguma decisão estrutural contrariou docs/politica-esteira.md.
+Não está concluída se: algo da seção 11 (fora de escopo) foi implementado; algo no repositório de specs ou numa referência foi alterado (dominio.md, ADRs, escopo.md, docs/escopo/, outras specs, design system); o banco de teste foi recriado; alguma decisão estrutural contrariou docs/politica-esteira.md.
 
-Também é fim legítimo, e só ele: a fatia registrada como "bloqueada" em estado/<F07>.json por fato externo (credencial ou resposta real de terceiro sem dublê possível), com motivo e o fato que destrava, depois de consulta ao advisor. Reprovação, limite ou ambiguidade nunca bloqueiam: seguir a escada de references/autonomia.md da skill. Nenhuma decisão é devolvida ao humano.
+Também é fim legítimo, e só ele: a fatia registrada como "bloqueada" em estado/<LA2612161430-07>.json por fato externo (credencial ou resposta real de terceiro sem dublê possível), com motivo e o fato que destrava, depois de consulta ao advisor. Reprovação, limite ou ambiguidade nunca bloqueiam: seguir a escada de references/autonomia.md da skill. Nenhuma decisão é devolvida ao humano.
 
 Execução não interativa: subagentes e comandos sempre em primeiro plano; nunca termine um turno esperando tarefa em segundo plano.
 
-Fechamento pela fase B da skill: commit, `./aceite.sh <F07> --fase b --sem-verificacao` junto com o verificador, aceite completo do cache.
+Fechamento pela fase B da skill: commit, `./aceite.sh <LA2612161430-07> --fase b --sem-verificacao` junto com o verificador, aceite completo do cache.
 
-Limite: <limite_turnos> turnos. Ao chegar perto, commite o que tem como "<F07>: WIP" e registre em estado/<F07>.json o plano do que falta; a próxima tentativa continua desse branch.
+Limite: <limite_turnos> turnos. Ao chegar perto, commite o que tem como "<LA2612161430-07>: WIP" e registre em estado/<LA2612161430-07>.json o plano do que falta; a próxima tentativa continua desse branch.
 ```
 
 ## Por que cada parte está lá

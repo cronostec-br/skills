@@ -5,7 +5,8 @@
 # Workspace com vários repositórios: o repositório de specs (raiz da esteira, onde este script mora) e os
 # projetos de código lado a lado (PROJETOS no aceite.conf). Cada projeto tem a sua base de commit.
 #
-# Uso: ./aceite.sh F07 --fase b|c [--sem-verificacao] [--dir <pasta com os projetos>] [--base <repo>=<hash>,<repo>=<hash>]
+# Uso: ./aceite.sh <id> --fase b|c [--sem-verificacao] [--dir <pasta com os projetos>] [--base <repo>=<hash>,<repo>=<hash>]
+#   <id>: ID da fatia, LA2612161430-07 (iniciais + AAMMDDHHMM + sequência) ou o legado F07
 #   fase b: onde o goal trabalhou (estado .pasta); base = .commit_inicio do estado
 #   fase c: nos checkouts principais, depois do merge; base = .base_integracao do estado ou --base
 #   --sem-verificacao: os freios (testes, lint, typecheck, ponta a ponta) e as conferências mecânicas, sem o
@@ -17,7 +18,10 @@
 # não rodam tudo de novo. Qualquer mudança de código, em qualquer projeto, invalida o cache.
 set -uo pipefail
 
-F="${1:?uso: aceite.sh F07 --fase b|c [--sem-verificacao] [--dir <pasta>] [--base repo=hash,...]}"; shift
+F="${1:?uso: aceite.sh <id> --fase b|c [--sem-verificacao] [--dir <pasta>] [--base repo=hash,...]}"; shift
+# Os dois formatos de ID de fatia. O ID entra cru em padrões de busca, então só eles passam.
+ID_RE='F[0-9]+|[A-Z]{2,3}[0-9]{10}-[0-9]{2,}'
+[[ "$F" =~ ^($ID_RE)$ ]] || { echo "ID de fatia inválido: $F (esperado LA2612161430-07 ou o legado F07)"; exit 2; }
 FASE="b"; BASE_ARG=""; DIRP=""; SEM_VERIFICACAO=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -102,13 +106,14 @@ roda() { # <rótulo> <pasta> <comando>
 TODOS_TESTES=""
 for P in $PROJETOS; do for D in $TESTES_DIRS; do [ -d "$DIRP/$P/$D" ] && TODOS_TESTES="$TODOS_TESTES $DIRP/$P/$D"; done; done
 
-# 2. Cada exemplo da seção 6 tem teste com o mesmo nome ("F07 E3 ...")
+# 2. Cada exemplo da seção 6 tem teste com o mesmo nome ("LA2612161430-07 E3 ...").
+# A borda à esquerda impede que um ID achado dentro de outro (AB... dentro de XAB...) conte como teste.
 if [ -n "$SPEC" ]; then
   EXEMPLOS="$(awk '/^## 6\./{s=1;next} /^## [0-9]+\./{s=0} s' "$SPEC" | grep -oE '^\| *E[0-9]+ *\|' | grep -oE 'E[0-9]+' | sort -u)"
   [ -n "$EXEMPLOS" ] || falha "seção 6 da spec sem exemplos"
   for E in $EXEMPLOS; do
     # shellcheck disable=SC2086
-    if [ -n "$TODOS_TESTES" ] && grep -rqE "$F $E([^0-9]|$)" $TODOS_TESTES 2>/dev/null; then ok "teste $F $E existe"; else falha "teste $F $E não encontrado"; fi
+    if [ -n "$TODOS_TESTES" ] && grep -rqE "(^|[^A-Za-z0-9_-])$F $E([^0-9]|$)" $TODOS_TESTES 2>/dev/null; then ok "teste $F $E existe"; else falha "teste $F $E não encontrado"; fi
   done
 fi
 
@@ -133,7 +138,7 @@ for P in $AFETADOS; do
 
   # 4. Testes de outras fatias não foram alterados nem removidos
   # shellcheck disable=SC2086
-  OUTROS="$(git -C "$PD" diff -U0 "$BASE"..HEAD -- $TESTES_DIRS 2>/dev/null | grep -E '^-[^-]' | grep -oE 'F[0-9]+ E[0-9]+' | grep -v "^$F " | sort -u | tr '\n' ' ')"
+  OUTROS="$(git -C "$PD" diff -U0 "$BASE"..HEAD -- $TESTES_DIRS 2>/dev/null | grep -E '^-[^-]' | grep -oE "($ID_RE) E[0-9]+" | grep -v "^$F " | sort -u | tr '\n' ' ')"
   if [ -z "$OUTROS" ]; then ok "$P: testes de outras fatias intactos"; else falha "$P: testes de outras fatias alterados ou removidos: $OUTROS"; fi
 
   # 5. Tudo commitado

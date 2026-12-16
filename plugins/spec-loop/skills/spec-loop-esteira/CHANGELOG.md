@@ -48,3 +48,9 @@
 - `aceite.sh` passa a rodar o nível 2 (`CMD_TESTES_AFETADOS`, com o hash da base) e o ponta a ponta da fatia (`CMD_E2E_FATIA`, `E2E_DIR`), antes só cobertos pelo verificador, que na prática rodava arquivos soltos. Porta o ajuste do SIGPIPE no `git log | grep -q` (F73 do MagiCRM).
 - Fase B nunca roda a suíte inteira (suíte completa, runner sem filtro, todos os ponta a ponta): é só da fase C, que já a roda depois de integrar. Motivo: no MagiCRM as fatias G rodavam a suíte no goal (de 4 a 12 min: F79 11,5, F60 12,5) e a fase C a rodava de novo.
 - `progresso.md` com só as 3 últimas ondas em texto; as anteriores vão para `progresso-historico.md`. Motivo: no MagiCRM chegou a 285 KB, lido e reescrito de 5 a 10 vezes por ciclo da fase C.
+
+## 2026-12-16
+
+- Plano lido de várias tabelas: a legada do `escopo.md` e uma por funcionalidade em `docs/escopo/`, na ordem do momento do prefixo. A fase A acrescenta ao `progresso.json` as fatias de funcionalidades especificadas depois da preparação.
+- Fatia criada pela esteira (correção de regressão, partes de uma quebra a partir da segunda) recebe o próximo número livre do prefixo da fatia de origem; a primeira parte de uma quebra mantém o ID. ADR e invariante criadas na integração usam o prefixo da fatia.
+- `aceite.sh` e `esteira-worktree.sh` aceitam o ID novo (`LA2612161430-07`) e o legado (`F07`) e recusam qualquer outro. O teste de um exemplo exige borda à esquerda do ID, e a checagem de testes de outras fatias reconhece os dois formatos.

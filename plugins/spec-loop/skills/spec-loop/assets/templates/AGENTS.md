@@ -13,7 +13,7 @@
 
 | Momento | Comando |
 |---|---|
-| A cada mudança durante a fatia | `<testes afetados>` e `<testes da fatia> "F07"` |
+| A cada mudança durante a fatia | `<testes afetados>` e `<testes da fatia> "LA2612161430-07"` |
 | Ao fechar a fatia | `<testes afetados desde o commit de início da fatia>`, lint e typecheck |
 | A cada 3 fatias, no fim, ou se a fatia mexeu em migration, seed, fixture ou código compartilhado | `<suíte completa>` |
 
@@ -22,7 +22,7 @@
 - Exemplo numérico da spec: unitário da função de domínio, sem banco e sem HTTP.
 - Estado antes e depois: integração com banco, subindo só a parte do app daquela área.
 - Ponta a ponta: só o caminho principal da fatia.
-- Todo teste começa o nome com fatia e exemplo: `F07 E3 ...`.
+- Todo teste começa o nome com fatia e exemplo: `LA2612161430-07 E3 ...`.
 
 ## Banco
 

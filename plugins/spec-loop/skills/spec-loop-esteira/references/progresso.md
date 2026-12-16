@@ -3,7 +3,7 @@
 Visão geral em `docs/esteira/`:
 
 - `progresso.json`: estado geral. Escrito pela preparação, fase A, fase C e encerramento.
-- `estado/F07.json`: estado de cada fatia. A fase B escreve o da sua fatia; é assim que fatias paralelas reportam sem disputar arquivo.
+- `estado/LA2612161430-07.json`: estado de cada fatia. A fase B escreve o da sua fatia; é assim que fatias paralelas reportam sem disputar arquivo.
 - `progresso.md`: a visão para o humano, regenerada a partir dos dois a cada fase. Abra no editor com pré-visualização, ou `watch -n 60 head -40 docs/esteira/progresso.md`.
 - `progresso-historico.md`: o texto das ondas antigas, mais nova no topo. Nada se apaga: sai do `progresso.md` e entra aqui.
 
@@ -42,7 +42,7 @@ faixa             = restante com o menor e o maior minutos por ponto entre as on
 
 ## Custo
 
-O script soma em `estado/F07.json` o custo de cada goal, lido da linha de resultado do log em stream-json. A fase C soma tudo em `custo_total_usd`. Custo das fases A e C entra como custo da onda.
+O script soma em `estado/LA2612161430-07.json` o custo de cada goal, lido da linha de resultado do log em stream-json. A fase C soma tudo em `custo_total_usd`. Custo das fases A e C entra como custo da onda.
 
 ```
 custo por ponto   = custo das fatias implementadas / pontos delas
@@ -59,7 +59,7 @@ Mostrar ao lado do orçamento da política, quando houver.
 <!-- alertas: afastamento do modelo, orçamento acima de 80% -->
 
 **Implementado:** [██████████░░░░░░░░░░] 48%   **Bloqueado:** 6%
-**Onda atual (3):** F09 verificando · F11 implementando · F12 aceita
+**Onda atual (3):** LA2612161430-09 verificando · LA2612161430-11 implementando · LA2612161430-12 aceita
 **Término estimado:** 3h40 (entre 2h50 e 5h10), por volta de 21:30
 **Custo:** US$ 18,40 de US$ 60,00 · estimado ao fim: US$ 39,00
 **Advisor:** ativo   **Decisões estruturais:** 3 de 8
@@ -68,19 +68,19 @@ Mostrar ao lado do orçamento da política, quando houver.
 
 | Id | Fatia | Tam | Onda | Status | Duração | Custo | Testes | Reprov. |
 |---|---|---|---|---|---|---|---|---|
-| F01 | ... | M | 1 | implementada | 42 min | US$ 2,10 | 35 s | 0 |
+| LA2612161430-01 | ... | M | 1 | implementada | 42 min | US$ 2,10 | 35 s | 0 |
 
 ## Decisões para revisar
 
-- **F05, ADR 0007:** <decisão> (descartado: <alternativa>; advisor: sim)
+- **LA2612161430-05, ADR-LA2612161430-02:** <decisão> (descartado: <alternativa>; advisor: sim)
 
 ## Bloqueios
 
-- **F10:** <motivo>. Destrava com: <o que precisa>. Afeta: F12, F13.
+- **LA2612161430-10:** <motivo>. Destrava com: <o que precisa>. Afeta: LA2612161430-12, LA2612161430-13.
 
 ## Aprendizados
 
-- F03: <uma linha>
+- LA2612161430-03: <uma linha>
 
 ## Tempo de teste por fatia
 

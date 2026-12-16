@@ -1,9 +1,11 @@
-# NNNN. <Título da decisão>
+# ADR-LA2612161430-01. <Título da decisão>
 
 - **Data:** AAAA-MM-DD
-- **Status:** proposta | aceita | substituída por NNNN
+- **Status:** proposta | aceita | substituída por ADR-<prefixo>-NN
 
-<!-- Uma página. Depois de aceita, não se edita: cria-se outra que a substitui. -->
+<!-- Uma página. Depois de aceita, não se edita: cria-se outra que a substitui.
+     Arquivo: docs/decisoes/ADR-<prefixo>-NN-titulo.md, com o prefixo da funcionalidade que tomou a decisão.
+     ADRs antigas numeradas (0007-titulo.md) continuam válidas e não são renomeadas. -->
 
 ## Contexto
 

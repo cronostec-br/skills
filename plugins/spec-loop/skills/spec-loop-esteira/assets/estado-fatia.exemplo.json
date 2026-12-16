@@ -1,12 +1,12 @@
 {
-  "id": "F09",
+  "id": "LA2612161430-09",
   "status": "em andamento",
   "etapa": "verificar",
   "onda": 4,
   "isolada": false,
   "pasta": "/caminho/para/meu-sistema",
   "worktree": "/caminho/para/meu-sistema",
-  "branch": "esteira/F09",
+  "branch": "esteira/LA2612161430-09",
   "commit_inicio": {
     "meu-sistema-specs": "a1b2c3d",
     "meu-sistema-api": "f7a8b9c",
@@ -22,13 +22,13 @@
   "verificacao": null,
   "verificacao_commit": { "meu-sistema-api": "c4d5e6f", "meu-sistema-frontend": "1a2b3c4" },
   "reprovacoes": [
-    { "passo": "2. Exemplos", "motivo": "F09 E3 testava saldo antes do estorno" }
+    { "passo": "2. Exemplos", "motivo": "LA2612161430-09 E3 testava saldo antes do estorno" }
   ],
   "advisor": [
     { "gatilho": "segunda reprovação", "resumo": "separar cálculo do estorno da persistência" }
   ],
   "aceite": [
-    { "quando": "2026-10-04T16:02:00-03:00", "resultado": "FALHOU", "falhas": ["teste F09 E4 não encontrado"] }
+    { "quando": "2026-10-04T16:02:00-03:00", "resultado": "FALHOU", "falhas": ["teste LA2612161430-09 E4 não encontrado"] }
   ],
   "custo_usd": 3.42,
   "testes_segundos": null

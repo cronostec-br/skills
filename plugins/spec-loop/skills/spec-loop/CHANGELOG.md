@@ -32,3 +32,9 @@
 
 - Verificação: na esteira, os freios (passo 1) são do `aceite.sh --sem-verificacao`, rodado junto com o verificador; o verificador não roda a suíte e aceita uma base de reverificação (`verificacao_commit`). Nível 2 dos testes passa para o `aceite.sh`, com o ponta a ponta da fatia.
 - Testes: o nível 3 (suíte completa) roda só na integração, nunca dentro da fatia.
+
+## 2026-12-16
+
+- Identificadores sem sequência global, para várias pessoas especificarem ao mesmo tempo, cada uma no seu clone: cada funcionalidade ganha um prefixo (iniciais + `AAMMDDHHMM`, ex. `LA2612161430`) e fatias, ADRs e invariantes usam sequência local a ele (`LA2612161430-03`, `ADR-LA2612161430-01`, `INV-LA2612161430-02`). Motivo: `F08`, `0012` e `INV-09` eram "o próximo número", e duas pessoas criavam o mesmo antes de subir. IDs legados (`F07`, `0007`, `INV-07`) continuam válidos e não são renomeados.
+- Escopo em dois níveis: `docs/escopo.md` só com o que vale para a versão e `docs/escopo/<prefixo>-<nome>.md` por funcionalidade, com recorte, não escopo, premissas e a tabela de fatias (template novo `escopo-funcionalidade.md`). Motivo: mesmo com IDs únicos, duas pessoas acrescentando linhas na mesma tabela geravam conflito de merge. A ordem entre funcionalidades é a do momento do prefixo, depois da tabela legada.
+- `dominio.md`: termo novo entra na posição alfabética do glossário, para reduzir conflito entre acréscimos simultâneos.

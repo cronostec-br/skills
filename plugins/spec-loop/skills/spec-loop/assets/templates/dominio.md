@@ -19,10 +19,14 @@
 
 ## Invariantes
 
-- **INV-01:** <regra que nunca pode ser violada>
-- **INV-02:** <...>
+- **INV-LA2612161430-01:** <regra que nunca pode ser violada>
+- **INV-LA2612161430-02:** <...>
 
-<!-- Numeração nunca é reaproveitada. Invariante removida fica como "INV-NN: removida em AAAA-MM-DD, ver fatia NN". -->
+<!-- ID: INV-<prefixo da funcionalidade que a criou>-NN. Nunca é reaproveitado nem renumerado.
+     Invariantes antigas (INV-07) mantêm o ID. Invariante removida fica como
+     "INV-<prefixo>-NN: removida em AAAA-MM-DD, ver fatia <id>".
+     Termo novo entra na posição alfabética do glossário, não no fim: duas pessoas acrescentando ao mesmo
+     tempo raramente escolhem a mesma linha, e o merge não conflita. -->
 
 ## Estados e transições
 
@@ -30,7 +34,7 @@
 
 | De | Para | Quando | Invariante |
 |---|---|---|---|
-| `rascunho` | `ativo` | <evento> | INV-NN |
+| `rascunho` | `ativo` | <evento> | INV-<prefixo>-NN |
 
 ## Termos legados
 

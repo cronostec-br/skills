@@ -9,7 +9,7 @@ Método leve para projetos onde a maior parte do código é escrita por agente. 
 
 ## Arquivos desta skill
 
-- `assets/templates/`: esqueleto de cada documento (`spec-fatia.md`, `dominio.md`, `escopo.md`, `adr.md`, `AGENTS.md`). Ao criar qualquer um deles, parta do template.
+- `assets/templates/`: esqueleto de cada documento (`spec-fatia.md`, `dominio.md`, `escopo.md`, `escopo-funcionalidade.md`, `adr.md`, `AGENTS.md`). Ao criar qualquer um deles, parta do template.
 - `references/verificacao.md`: como fazer o passo 4 do loop. Ler sempre que for verificar uma implementação.
 - `references/adocao.md`: como começar num projeto que já tem código. Ler quando o projeto não nasceu com o método.
 - `references/testes.md`: os três níveis de teste e as regras de banco. Ler ao escrever o `AGENTS.md` ou quando a bateria estiver lenta.
@@ -28,14 +28,34 @@ Quando houver conflito, vale o que está aqui.
 
 | Documento | Caminho | Ciclo de vida | Responde |
 |---|---|---|---|
-| Escopo da versão | `docs/escopo.md` | vivo, revisado a cada fatia | o que entra, o que não entra, o que está pendurado em terceiro, e em que ordem |
+| Escopo | `docs/escopo.md` (a versão) e `docs/escopo/<prefixo>-<nome>.md` (uma funcionalidade) | vivo, revisado a cada fatia | o que entra, o que não entra, o que está pendurado em terceiro, e em que ordem |
 | Modelo de domínio | `docs/dominio.md` | vivo, atualizado a cada loop | glossário, entidades, invariantes |
-| Decisão de arquitetura | `docs/decisoes/NNNN-titulo.md` | imutável depois de aceita | o porquê de uma escolha técnica |
-| Spec de fatia | `docs/specs/<area>/NN-nome.md` | descartável após implementada | o que implementar agora |
+| Decisão de arquitetura | `docs/decisoes/ADR-<prefixo>-NN-titulo.md` | imutável depois de aceita | o porquê de uma escolha técnica |
+| Spec de fatia | `docs/specs/<area>/<prefixo>-NN-nome.md` | descartável após implementada | o que implementar agora |
 
 Não existe PRD. Num projeto onde quem escreve a spec, decide o produto e revisa o código é a mesma pessoa, o PRD não decide nada que os outros quatro não decidam, e ninguém o lê depois da primeira semana. O documento que explica problema e valor para vender ou apresentar existe à parte, é comercial, e não entra no loop.
 
-Com mais de um projeto (ex.: uma API e dois frontends), os quatro ficam num repositório de documentação compartilhado. **A spec é da fatia, não do projeto:** numeração única, e o cabeçalho diz quais projetos ela afeta. Subpasta por área de domínio (área é estável), nunca por repositório (repositório muda). Nunca duplicar domínio entre repositórios.
+Com mais de um projeto (ex.: uma API e dois frontends), os quatro ficam num repositório de documentação compartilhado. **A spec é da fatia, não do projeto:** um ID só (ver "Identificadores"), e o cabeçalho diz quais projetos ela afeta. Subpasta por área de domínio (área é estável), nunca por repositório (repositório muda). Nunca duplicar domínio entre repositórios.
+
+## Identificadores
+
+Várias pessoas especificam ao mesmo tempo, cada uma no seu clone, e só depois sobem para o remoto. Número sequencial colide nesse cenário: duas pessoas criariam a mesma "próxima" fatia, ADR ou invariante sem saber uma da outra. Por isso nenhum identificador depende de olhar qual é o último.
+
+**Funcionalidade.** Cada entrevista especifica uma funcionalidade, que ganha um **prefixo** gerado uma vez e nunca alterado: as iniciais de quem a abre (2 ou 3 letras maiúsculas, sem acento) e o momento da criação em `AAMMDDHHMM`. Lucas Amaral, em 16/12/2026 às 14:30: `LA2612161430`. Para gerar: iniciais do `git config user.name`, confirmadas com a pessoa, e `date +%y%m%d%H%M`. Antes de usar, conferir que o prefixo não existe em `docs/` (nem no remoto, se houver); se existir, gerar de novo no minuto seguinte.
+
+| O quê | Formato | Exemplo |
+|---|---|---|
+| Fatia | `<prefixo>-NN` | `LA2612161430-03` |
+| ADR | `ADR-<prefixo>-NN` | `ADR-LA2612161430-01`, arquivo `docs/decisoes/ADR-LA2612161430-01-titulo.md` |
+| Invariante | `INV-<prefixo>-NN` | `INV-LA2612161430-02` |
+| Escopo da funcionalidade | `docs/escopo/<prefixo>-<nome>.md` | `docs/escopo/LA2612161430-reembolso.md` |
+| Spec | `docs/specs/<area>/<prefixo>-NN-nome.md` | `docs/specs/financeiro/LA2612161430-03-aprovar-reembolso.md` |
+
+- A sequência `NN` é local ao prefixo e a cada tipo: a fatia 01, a ADR 01 e a invariante 01 da mesma funcionalidade convivem. Só quem trabalha na funcionalidade cria números nela, então não há corrida.
+- ADR e invariante levam o prefixo da funcionalidade que as criou, mesmo quando valem para o sistema inteiro. O prefixo diz de onde veio, não a que se aplica.
+- Número nunca é reaproveitado nem renumerado. Reordenar fatias muda a posição na tabela, não o ID.
+- **Legado:** projetos que já tinham `F07`, `0007-titulo.md` e `INV-07` mantêm esses IDs. Não renomeie: os testes, os commits e os branches citam o ID antigo. Só o que é criado a partir de agora usa prefixo.
+- **Ordem entre funcionalidades:** primeiro a tabela legada do `escopo.md`, se existir; depois cada `docs/escopo/*.md` pelo momento do prefixo (os 10 dígitos, do mais antigo para o mais novo); dentro de cada arquivo, a ordem das linhas. Dependência entre funcionalidades é permitida (`Depende de: LA2612161430-02`) e vale mais que a ordem.
 
 ## O que entra no contexto da implementação
 
@@ -45,7 +65,7 @@ Classifique todo documento por uma pergunta só: o agente que vai implementar pr
 |---|---|
 | Entra sempre | `dominio.md`, a spec da fatia, o `AGENTS.md` |
 | Entra às vezes | a decisão de arquitetura relevante àquela fatia |
-| Nunca entra | `escopo.md` |
+| Nunca entra | `escopo.md` e `docs/escopo/` |
 
 Isso tem consequência prática na escrita. O que entra precisa ser **enxuto e sem ambiguidade**, porque custa contexto toda vez e porque frase vaga vira código errado: definição de uma linha, invariante numerada, zero enfeite. O que nunca entra pode ser prosa à vontade, porque não custa nada.
 
@@ -55,11 +75,18 @@ Toda spec usa os termos do `dominio.md`, sem redefinir.
 
 Termo novo aparecendo numa spec é sinal de que falta algo no domínio: pare, adicione lá primeiro, depois escreva a spec. Um conceito nunca é definido em dois lugares. É esta regra que impede o agente de criar três tabelas para a mesma coisa ao longo dos loops.
 
-## escopo.md
+## Escopo
 
-Quatro seções curtas:
+O escopo fica em dois níveis, para que duas pessoas especificando funcionalidades diferentes nunca editem o mesmo arquivo:
 
-**Recorte da versão**, em bullets.
+- **`docs/escopo.md`**, da versão: o recorte geral, o não escopo que vale para tudo e o checklist "pronto para a esteira" do ambiente (política, squad, `AGENTS.md`, fixture). Muda pouco e raramente.
+- **`docs/escopo/<prefixo>-<nome>.md`**, um por funcionalidade: tudo que é dela, com as quatro seções abaixo. Só quem trabalha na funcionalidade edita o arquivo dela.
+
+Projeto que já tinha a tabela de fatias no `escopo.md` a mantém lá. Funcionalidade nova vai para um arquivo novo. Templates: `escopo.md` e `escopo-funcionalidade.md`.
+
+Quatro seções curtas no escopo da funcionalidade:
+
+**Recorte**, em bullets: o que esta funcionalidade entrega.
 
 **Não escopo**, com o motivo de cada item. Numa operação rica, o risco maior não é errar, é fazer demais: sem registro de "ficou de fora, de propósito, por este motivo", o item volta na conversa do mês seguinte e entra.
 
@@ -69,7 +96,7 @@ Quatro seções curtas:
 
 Não descreve tela, tabela nem tecnologia.
 
-A ordem das fatias fica numa tabela com id (`F07`), status (`rascunho`, `pronta`, `em andamento`, `implementada`, `bloqueada`), tamanho (P, M, G) e "depende de". É dela que a esteira lê o plano.
+A ordem das fatias fica numa tabela com id (`LA2612161430-07`), status (`rascunho`, `pronta`, `em andamento`, `implementada`, `bloqueada`), tamanho (P, M, G) e "depende de". A esteira lê o plano de todas as tabelas, na ordem descrita em "Identificadores".
 
 ## dominio.md
 
@@ -77,7 +104,7 @@ A ordem das fatias fica numa tabela com id (`F07`), status (`rascunho`, `pronta`
 
 **Entidades.** Nome, o que representa no mundo real, campos que importam, relacionamentos.
 
-**Invariantes numeradas.** Regras que nunca podem ser violadas, no formato `INV-01: ...`. Specs e testes referenciam pelo número. Número nunca é reaproveitado.
+**Invariantes numeradas.** Regras que nunca podem ser violadas, no formato `INV-LA2612161430-01: ...` (ver "Identificadores"). Specs e testes referenciam pelo ID. ID nunca é reaproveitado.
 
 **Estados e transições**, quando a entidade tiver ciclo de vida.
 
@@ -85,7 +112,7 @@ Não descreve tela, endpoint nem tecnologia. Escrito para ser lido por máquina 
 
 ## Decisão de arquitetura (ADR)
 
-Uma decisão por arquivo, uma página. Título, data, status (proposta, aceita, ou substituída por NNNN), contexto, decisão, consequências (inclusive as ruins) e alternativas descartadas com o motivo.
+Uma decisão por arquivo, uma página. Título, data, status (proposta, aceita, ou substituída por `ADR-<prefixo>-NN`), contexto, decisão, consequências (inclusive as ruins) e alternativas descartadas com o motivo.
 
 Decisão aceita não se edita: cria-se outra que a substitui. O histórico é o valor.
 
@@ -93,7 +120,7 @@ Decisão aceita não se edita: cria-se outra que a substitui. O histórico é o 
 
 Seções, nesta ordem:
 
-O cabeçalho traz id (`F07`), status, tamanho, "depende de", se a fatia é crítica e quais consultores do squad ela envolve.
+O cabeçalho traz id (`LA2612161430-07`), status, tamanho, "depende de", se a fatia é crítica e quais consultores do squad ela envolve.
 
 1. **Objetivo**, uma frase.
 2. **Projetos afetados**.
@@ -107,7 +134,7 @@ O cabeçalho traz id (`F07`), status, tamanho, "depende de", se a fatia é crít
 10. **Critério de aceite**: lista de itens verificáveis por máquina.
 11. **Fora de escopo**, explícito.
 
-A seção 11 não é formalidade. O modo de falha mais comum de agente implementador não é errar, é entregar demais: ele lê "cadastro de produto" e acrescenta soft delete, importação em massa e tela de auditoria, porque tudo isso é plausível. O `escopo.md` barra na granularidade da versão; só a spec barra na granularidade da fatia, e ela é a que está em contexto na hora.
+A seção 11 não é formalidade. O modo de falha mais comum de agente implementador não é errar, é entregar demais: ele lê "cadastro de produto" e acrescenta soft delete, importação em massa e tela de auditoria, porque tudo isso é plausível. O escopo barra na granularidade da versão e da funcionalidade; só a spec barra na granularidade da fatia, e ela é a que está em contexto na hora.
 
 ## Fatia vertical
 
@@ -117,7 +144,7 @@ Toda fatia atravessa as camadas que precisa (dados, backend, contrato, frontend)
 
 Em fatia que envolve cálculo, conversão, arredondamento ou dinheiro, **a spec termina numa tabela de exemplos numéricos** com entradas e saídas esperadas, cobrindo o caso normal, os limites e pelo menos um caso que deve falhar.
 
-Cada linha tem um identificador (E1, E2...) e vira um caso de teste com nome começando por fatia e exemplo (`F07 E3 ...`), sem tradução. É isso que permite a verificação conferir linha a linha. A tabela é, ao mesmo tempo, critério de aceite, teste e documentação.
+Cada linha tem um identificador (E1, E2...) e vira um caso de teste com nome começando por fatia e exemplo (`LA2612161430-07 E3 ...`), sem tradução. É isso que permite a verificação conferir linha a linha. A tabela é, ao mesmo tempo, critério de aceite, teste e documentação.
 
 Prosa não especifica aritmética. Sem a tabela, o agente implementa uma interpretação plausível e errada, e o loop fecha com todo mundo achando que deu certo.
 
@@ -142,7 +169,7 @@ Se a spec passa de duas páginas, ou o critério de aceite passa de dez itens, o
 3. Implementar.
 4. Verificar contra os exemplos, **em sessão limpa**, sem o contexto de quem implementou. Agente que escreveu o código é péssimo juiz do próprio trabalho. O roteiro, o prompt e o formato do relatório estão em `references/verificacao.md`. Entrega a mais reprova tanto quanto entrega a menos.
 5. Rodar com dado real, não só com fixture inventado.
-6. **Atualizar o `dominio.md`** com o que o loop ensinou, e o `escopo.md` se a ordem ou o recorte mudou.
+6. **Atualizar o `dominio.md`** com o que o loop ensinou, e o escopo da funcionalidade se a ordem ou o recorte mudou.
 7. Arquivar a spec.
 
 O passo 6 não é opcional. Sem ele o modelo vira ficção em cinco fatias e o vocabulário desanda.

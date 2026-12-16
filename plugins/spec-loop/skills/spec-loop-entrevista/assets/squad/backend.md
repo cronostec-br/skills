@@ -14,7 +14,7 @@ Faça só o que as seções 5 a 8 da spec pedem. A seção 11 (fora de escopo) �
 Stack: <runtime, framework HTTP, validação, ORM>
 
 Convenções:
-- Exemplos numéricos da seção 6 viram testes unitários da função de domínio, nomeados `F07 E1`, sem banco e sem HTTP.
+- Exemplos numéricos da seção 6 viram testes unitários da função de domínio, nomeados `LA2612161430-07 E1`, sem banco e sem HTTP.
 - Cenários de estado viram testes de integração que sobem só o plugin da área.
 - O contrato é gerado dos schemas. Ao terminar, gere o contrato atualizado.
 - <convenção do projeto>

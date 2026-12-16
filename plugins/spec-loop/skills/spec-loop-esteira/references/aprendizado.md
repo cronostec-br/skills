@@ -4,13 +4,13 @@ Toda fatia ensina algo. O aprendizado é **registrado** na fase B, em `$ESTEIRA_
 
 ## Fase B: registrar
 
-Em `$ESTEIRA_RAIZ/docs/esteira/aprendizados/F07.md`, um item por aprendizado, já classificado:
+Em `$ESTEIRA_RAIZ/docs/esteira/aprendizados/LA2612161430-07.md`, um item por aprendizado, já classificado:
 
 ```markdown
-# Aprendizados da F07
+# Aprendizados da LA2612161430-07
 
 - [incremental] Termo `inscricao-pendente`: inscrição aguardando aprovação do administrador. Subdivide `inscricao`.
-- [estrutural] INV-12 nova: colaborador só consome crédito na aprovação. Advisor: sim. Alternativa descartada: consumir na inscrição e estornar.
+- [estrutural] INV-LA2612161430-04 nova: colaborador só consome crédito na aprovação. Advisor: sim. Alternativa descartada: consumir na inscrição e estornar.
 - [escada] (só se a fatia escalou) <degrau, motivo e decisão tomada>
 - [bloqueio] (só bloqueio externo) <motivo e o fato externo que destrava>
 ```
@@ -46,8 +46,8 @@ Limite de reprovações, turnos, tempo ou orçamento da fatia **não é proibiç
 
 Para cada item do arquivo da fatia que está sendo integrada:
 
-1. **Incremental:** atualizar `dominio.md` ou as specs.
-2. **Estrutural:** criar a ADR com número agora (evita colisão entre fatias paralelas), com a linha `Decidida por: esteira, fatia F07, advisor: sim|não`. Aplicar no domínio. Somar 1 em `decisoes_estruturais`; passando do limite da política, escrever o alerta de afastamento no topo do `progresso.md` e seguir.
+1. **Incremental:** atualizar `dominio.md` ou as specs. Invariante nova: `INV-<prefixo da fatia>-NN`, próximo número livre do prefixo.
+2. **Estrutural:** criar a ADR com ID agora, `ADR-<prefixo da fatia>-NN` com o próximo número livre do prefixo (a integração é uma fatia por vez, então não há corrida), com a linha `Decidida por: esteira, fatia LA2612161430-07, advisor: sim|não`. Aplicar no domínio. Somar 1 em `decisoes_estruturais`; passando do limite da política, escrever o alerta de afastamento no topo do `progresso.md` e seguir.
 3. **Conflito com aprendizado de outra fatia da mesma onda** (mesmo termo com sentidos diferentes, invariantes incompatíveis): é decisão estrutural nova. Consultar o advisor e a política, decidir, e, se o código de uma das fatias ficou incompatível, registrar fatia de correção.
 
 ## Propagar
@@ -56,7 +56,7 @@ Depois de aplicar:
 
 1. Listar o que mudou: termos, entidades, invariantes, endpoints, telas.
 2. Procurar esses nomes nas specs com status `rascunho` ou `pronta`.
-3. Atualizar cada spec atingida e acrescentar em "Revisões": `revisada após F07: <o que mudou>`.
-4. Se a mudança cria ou remove dependência, ou muda a área de uma fatia, atualizar a tabela do `escopo.md`. Isso muda as próximas ondas.
+3. Atualizar cada spec atingida e acrescentar em "Revisões": `revisada após LA2612161430-07: <o que mudou>`.
+4. Se a mudança cria ou remove dependência, ou muda a área de uma fatia, atualizar a tabela de escopo da funcionalidade da fatia (`docs/escopo/<prefixo>-<nome>.md`, ou a tabela legada do `escopo.md`). Isso muda as próximas ondas.
 
 Não propagar para spec já implementada. Fatia pronta que ficou errada vira fatia de correção.

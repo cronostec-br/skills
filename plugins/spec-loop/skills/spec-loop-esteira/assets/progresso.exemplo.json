@@ -2,23 +2,23 @@
   "situacao": "em_andamento",
   "erro": null,
   "onda": [
-    "F09",
-    "F11",
-    "F12"
+    "LA2612161430-09",
+    "LA2612161430-11",
+    "LA2612161430-12"
   ],
   "ciclo": 4,
   "atualizado_em": "2026-10-04T15:42:10-03:00",
-  "resumo_curto": "48% | onda 4: F09, F11, F12 | término estimado 21:30 | US$ 18,40",
+  "resumo_curto": "48% | onda 4: LA2612161430-09, LA2612161430-11, LA2612161430-12 | término estimado 21:30 | US$ 18,40",
   "inicio": "2026-10-04T09:12:00-03:00",
   "advisor": "ativo",
   "modelo": "sonnet",
   "modelo_advisor": "opus",
   "decisoes_estruturais": 3,
   "limite_decisoes_estruturais": 8,
-  "ultima_suite_completa": "F06",
+  "ultima_suite_completa": "LA2612161430-06",
   "fatias": [
     {
-      "id": "F01",
+      "id": "LA2612161430-01",
       "nome": "Cadastro de empresa",
       "tamanho": "M",
       "status": "implementada",
@@ -38,7 +38,7 @@
       "modo": null
     },
     {
-      "id": "F09",
+      "id": "LA2612161430-09",
       "nome": "Inscrição em evento",
       "tamanho": "G",
       "status": "em andamento",
@@ -52,7 +52,7 @@
       "commit_fim": null,
       "area": "inscricoes",
       "depende_de": [
-        "F01"
+        "LA2612161430-01"
       ],
       "onda": 4,
       "custo_usd": null,
@@ -62,8 +62,8 @@
   ],
   "decisoes": [
     {
-      "fatia": "F05",
-      "adr": "0007",
+      "fatia": "LA2612161430-05",
+      "adr": "ADR-LA2612161430-02",
       "resumo": "Saldo calculado por extrato, não armazenado",
       "descartado": "coluna de saldo",
       "advisor": true
@@ -71,19 +71,19 @@
   ],
   "bloqueios": [
     {
-      "fatia": "F10",
+      "fatia": "LA2612161430-10",
       "motivo": "Sem credencial de sandbox do gateway",
       "destrava_com": "credencial de sandbox",
       "afeta": [
-        "F12",
-        "F13"
+        "LA2612161430-12",
+        "LA2612161430-13"
       ],
       "desde": "2026-10-04T13:05:00-03:00"
     }
   ],
   "aprendizados": [
     {
-      "fatia": "F03",
+      "fatia": "LA2612161430-03",
       "texto": "Colaborador e Liderança são papéis, não tipos de pessoa"
     }
   ],

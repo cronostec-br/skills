@@ -19,7 +19,7 @@ Fora desses casos, não consulte. Cada chamada custa tokens no preço do modelo 
 
 O advisor só sabe o que está na conversa. Subagente começa com contexto limpo e não tem o escopo nem o histórico. Antes de pedir conselho, leia para dentro da conversa:
 
-1. `docs/escopo.md` (só aqui ele entra no contexto da implementação).
+1. `docs/escopo.md` e o arquivo de escopo da funcionalidade da fatia em `docs/escopo/` (só aqui o escopo entra no contexto da implementação).
 2. `docs/politica-esteira.md`.
 3. As seções de fatias e decisões do `docs/esteira/progresso.md`.
 4. As ADRs relevantes à dúvida.

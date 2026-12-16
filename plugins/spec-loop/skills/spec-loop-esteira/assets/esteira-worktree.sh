@@ -3,20 +3,26 @@
 # (o repositório de specs e os projetos lado a lado, ver aceite.conf).
 #
 #   ./esteira-worktree.sh links                 cria na raiz do workspace os links .claude, aceite.sh, CLAUDE.md
-#   ./esteira-worktree.sh criar F07             modo direto: branch esteira/F07 nos checkouts principais
-#   ./esteira-worktree.sh criar F07 --isolada   modo isolado: pasta <workspace>/<nome>-esteira-F07 com um worktree por projeto
-#   ./esteira-worktree.sh remover F07 [--manter-branch]
+#   ./esteira-worktree.sh criar <id>            modo direto: branch esteira/<id> nos checkouts principais
+#   ./esteira-worktree.sh criar <id> --isolada  modo isolado: pasta <workspace>/<nome>-esteira-<id> com um worktree por projeto
+#   ./esteira-worktree.sh remover <id> [--manter-branch]
 #                                               volta os checkouts para a branch principal (ou apaga a pasta isolada)
-#                                               e apaga o branch esteira/F07; com --manter-branch, o branch fica para a
+#                                               e apaga o branch esteira/<id>; com --manter-branch, o branch fica para a
 #                                               próxima tentativa continuar dele (o trabalho nunca é descartado)
+#
+# <id> é o ID da fatia: LA2612161430-07 (iniciais + AAMMDDHHMM + sequência) ou o legado F07.
 #
 # Modo direto quando a onda tem uma fatia só: sem worktree, sem reinstalar dependências, merge trivial.
 # Modo isolado só quando fatias rodam em paralelo.
 # "criar" imprime em stdout o JSON {"pasta": "...", "isolada": bool, "commit_inicio": {"<repo>": "<hash>", ...}}.
 set -uo pipefail
 
-ACAO="${1:?uso: esteira-worktree.sh links | criar F07 [--isolada] | remover F07}"
+ACAO="${1:?uso: esteira-worktree.sh links | criar <id> [--isolada] | remover <id>}"
 F="${2:-}"; MODO="${3:-}"
+# O ID vira branch, nome de pasta e padrão de busca: só os dois formatos conhecidos passam
+if [ -n "$F" ] && ! [[ "$F" =~ ^(F[0-9]+|[A-Z]{2,3}[0-9]{10}-[0-9]{2,})$ ]]; then
+  echo "ID de fatia inválido: $F (esperado LA2612161430-07 ou o legado F07)" >&2; exit 2
+fi
 RAIZ="$(cd "$(dirname "$(readlink "$0" 2>/dev/null || echo "$0")")" && git rev-parse --show-toplevel)"
 WS="$(dirname "$RAIZ")"
 # shellcheck disable=SC1091

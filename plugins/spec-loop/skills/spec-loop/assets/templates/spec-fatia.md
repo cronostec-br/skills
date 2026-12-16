@@ -1,14 +1,17 @@
-# F07. <Nome da fatia>
+# LA2612161430-07. <Nome da fatia>
 
 - **Status:** rascunho | pronta | em andamento | implementada | bloqueada
 - **Tamanho:** P | M | G
-- **Depende de:** F03, F05 (ou "nenhuma")
+- **Depende de:** LA2612161430-03, LA2612161430-05 (ou "nenhuma")
 - **Crítica:** sim | não
 - **Consultores:** <especialistas do squad que opinam nesta fatia, ou "nenhum">
 - **Projetos afetados:** <api>, <web>
 - **Área:** <área de domínio>
-- **ADR relevante:** NNNN-titulo (ou "nenhuma")
-- **Revisões:** <"revisada após F05: motivo", uma linha por revisão>
+- **ADR relevante:** ADR-<prefixo>-NN-titulo (ou "nenhuma")
+- **Revisões:** <"revisada após LA2612161430-05: motivo", uma linha por revisão>
+
+<!-- Arquivo: docs/specs/<area>/<prefixo>-NN-nome.md. O título começa pelo ID seguido de ponto: é por ele que
+     o aceite.sh acha a spec. -->
 
 ## 1. Objetivo
 
@@ -49,7 +52,7 @@ Invariantes envolvidas: INV-NN.
 
 <!-- Fatia com cálculo, conversão, arredondamento ou dinheiro: tabela A, testada como unitário puro.
      Fatia sem cálculo: tabela B, testada como integração. Apague a que não se aplica.
-     O teste de cada linha começa com "F07 E1", "F07 E2"... -->
+     O teste de cada linha começa com "LA2612161430-07 E1", "LA2612161430-07 E2"... -->
 
 **A. Exemplos numéricos**
 

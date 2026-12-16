@@ -50,7 +50,7 @@ A esteira faz commits, branches e merges locais em todos os repositórios do wor
 ## Acompanhar
 
 - `docs/esteira/progresso.md`: percentual, onda atual, estimativa, custo.
-- `docs/esteira/logs/`: um log por invocação (`goal-F07.log`, `fase-a-...log`, `ciclo3-fase-c.log`...), em JSON por linha; `esteira.out` tem uma linha por onda.
+- `docs/esteira/logs/`: um log por invocação (`goal-LA2612161430-07.log`, `fase-a-...log`, `ciclo3-fase-c.log`...), em JSON por linha; `esteira.out` tem uma linha por onda.
 
 ## Interromper e retomar
 

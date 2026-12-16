@@ -4,9 +4,16 @@
 
 - **Vertical.** Cada fatia atravessa as camadas que precisa e entrega algo usável de ponta a ponta.
 - **Cabe numa sessão.** Spec com mais de duas páginas, mais de dez critérios de aceite ou título com "e": quebre.
-- **Ordem por risco.** A F01 é a de maior incerteza do modelo, mesmo que fique feia.
+- **Ordem por risco.** A primeira fatia é a de maior incerteza do modelo, mesmo que fique feia.
 - **Terceiro por último no empate.** Entre duas de risco parecido, primeiro a que não depende de ninguém de fora.
-- **Fundação mínima primeiro.** Autenticação e a entidade central costumam ser F01 ou F02, porque quase tudo depende delas. Mas fundação é a menor que destrava, não "toda a infraestrutura".
+- **Fundação mínima primeiro.** Autenticação e a entidade central costumam ser a primeira ou a segunda, porque quase tudo depende delas. Mas fundação é a menor que destrava, não "toda a infraestrutura".
+
+## IDs
+
+- Cada fatia é `<prefixo>-NN`, com o prefixo da funcionalidade (ver "Identificadores" na `spec-loop`): `LA2612161430-01`, `LA2612161430-02`...
+- A numeração segue a ordem da tabela no momento em que as specs são geradas. Reordenar depois muda a linha, nunca o ID.
+- Nunca numere olhando a última fatia do repositório, nem continue a sequência legada (`F07`, `F08`...). A sequência é só desta funcionalidade.
+- Dependência de fatia de outra funcionalidade usa o ID completo dela. Só dependa de fatia que já está no remoto: fatia que só existe no clone de outra pessoa pode mudar de ID ou desaparecer.
 
 ## Campos
 

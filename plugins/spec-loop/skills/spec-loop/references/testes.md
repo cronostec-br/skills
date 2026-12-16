@@ -6,7 +6,7 @@ O tempo de teste tem que ficar estável conforme o sistema cresce. Duas coisas o
 
 | Nível | Quando | O que roda |
 |---|---|---|
-| 1 | A cada mudança, durante a fatia | Testes relacionados aos arquivos alterados (pelo grafo de imports) e os testes da fatia (`F07`) |
+| 1 | A cada mudança, durante a fatia | Testes relacionados aos arquivos alterados (pelo grafo de imports) e os testes da fatia (`LA2612161430-07`) |
 | 2 | Ao fechar a fatia, no `aceite.sh`, em paralelo com o verificador | Testes afetados pelo diff da fatia inteira, o ponta a ponta da fatia, mais lint e typecheck |
 | 3 | A cada 3 fatias, no fim, ou por gatilho, sempre na integração (fase C da esteira), nunca dentro da fatia | Suíte completa, em paralelo |
 
