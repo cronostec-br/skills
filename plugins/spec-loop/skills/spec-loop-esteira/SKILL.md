@@ -78,7 +78,7 @@ Tudo em `docs/esteira/` **do repositório de specs**, nunca dentro de projeto ou
 - `goals/LA2612161430-07.md`: a condição do goal.
 - `aceite.conf`: projetos, referências e comandos.
 - `workspace.md`: o `CLAUDE.md` do workspace (layout e regras curtas para quem trabalha nele).
-- `logs/` e `cache/`: fora do git.
+- `logs/` e `cache/`: fora do git. `logs/tempos.tsv` tem o tempo de cada sessão e de cada etapa de teste, escrito pelos scripts; é a fonte da seção de tempo da retrospectiva.
 
 ## As invocações
 
@@ -86,7 +86,7 @@ Tudo em `docs/esteira/` **do repositório de specs**, nunca dentro de projeto ou
 
 1. Conferir o checklist "pronto para a esteira" do `docs/escopo.md` e de cada arquivo de `docs/escopo/`. Funcionalidade com o checklist dela incompleto (outra pessoa ainda especificando) fica de fora desta execução, sem erro: registrar no `progresso.md`. Item que só o humano resolve faltando no `docs/escopo.md`, ou nenhuma funcionalidade pronta: `situacao: erro`, motivo, encerrar. Item que a primeira fatia resolve (comandos que ela cria) ou que a política cobre (dado sintético) não impede: registrar no `progresso.md`.
 2. Árvores do git limpas em todos os repositórios, Docker ou banco de teste de pé quando já existirem.
-3. Copiar `assets/aceite.sh`, `assets/esteira.sh` e `assets/esteira-worktree.sh` para a raiz do repositório de specs. Escrever `docs/esteira/aceite.conf` a partir dos `AGENTS.md` dos projetos e `docs/esteira/workspace.md` a partir de `assets/workspace.exemplo.md`. Copiar o squad para `.claude/agents/` e escrever `.claude/settings.json` (`assets/claude-settings.exemplo.json`). Pôr `docs/esteira/logs/` e `docs/esteira/cache/` no `.gitignore`. Rodar `./esteira-worktree.sh links`. Commit.
+3. Copiar `assets/aceite.sh`, `assets/suite.sh`, `assets/esteira.sh` e `assets/esteira-worktree.sh` para a raiz do repositório de specs (preparação de versão anterior sem `suite.sh`: copiar agora). Escrever `docs/esteira/aceite.conf` a partir dos `AGENTS.md` dos projetos e `docs/esteira/workspace.md` a partir de `assets/workspace.exemplo.md`. Copiar o squad para `.claude/agents/` e escrever `.claude/settings.json` (`assets/claude-settings.exemplo.json`). Pôr `docs/esteira/logs/` e `docs/esteira/cache/` no `.gitignore`. Rodar `./esteira-worktree.sh links`. Commit.
 4. Criar `progresso.json` (modelo em `assets/`) com todas as fatias de todas as tabelas, na ordem do escopo, tamanhos, áreas, críticas, dependências, os limites da política (paralelas, crítica em paralelo, minutos e turnos por tamanho, orçamento) e os modelos (`modelo`, `modelo_advisor`). Criar `progresso.md`.
 5. Pastas de fatia isolada precisam ser confiáveis no Claude Code (`execucao.md`).
 
@@ -98,6 +98,7 @@ Tudo em `docs/esteira/` **do repositório de specs**, nunca dentro de projeto ou
 4. Montar a onda pelas regras de `references/paralelismo.md`. Nenhuma elegível: `onda: []` e terminar.
 5. Para cada fatia da onda:
    - refinar a spec contra o `dominio.md` atual e as revisões que recebeu (nunca inventar número de exemplo; exemplo novo só derivado de regra existente, com o cálculo mostrado);
+   - sistema com código: conferir o "Encaixe no código" da seção 2 contra o código atual (fatias integradas desde a entrevista podem ter mudado arquivos) e completar o que faltar; a linha "Substitui" lista os exemplos de outras fatias que esta muda, achados nos testes existentes;
    - fatia crítica: chamar os consultores listados e aplicar as recomendações;
    - status da spec `pronta`;
    - escrever `goals/LA2612161430-07.md` pelo modelo de `references/goal.md`.
@@ -111,12 +112,12 @@ O script chama `claude -p "/goal <goals/LA2612161430-07.md>"` na `pasta` da fati
 
 1. **Implementar**, com o peso da tabela acima, lendo o `AGENTS.md` de cada projeto que alterar. No squad: `dados` (seção 8), `backend` (seções 5 a 7) e, assim que o contrato estiver gerado, `frontend` (seção 9) em paralelo ao resto do backend. Cada agente recebe só ponteiros e devolve até dez linhas.
    **Subagentes sempre em primeiro plano** (nunca `run_in_background`). Para paralelizar, várias chamadas na mesma mensagem, que bloqueiam até todas voltarem. O goal roda em `claude -p`: quando um turno termina esperando tarefa em segundo plano, o processo encerra e mata os agentes, e a fatia perde a tentativa.
-2. **Testes durante a implementação:** só os afetados e os da fatia. Lint, typecheck e o aceite completo ficam para o fim, uma vez. **A fase B nunca roda a suíte inteira** (`CMD_SUITE_COMPLETA`, o runner de testes sem filtro, todos os ponta a ponta): a fase C já roda a suíte completa depois de integrar, e regressão achada lá vira fatia de correção. Rodar nas duas custava de 5 a 12 min por fatia G. Exceção só quando a spec ou o `workspace.md` pedem um conjunto maior por um motivo que a suíte da fase C não cobre.
+2. **Testes durante a implementação:** os arquivos de teste da fatia, passados ao runner (o `test:fatia` do `AGENTS.md`; nunca filtrar só pelo nome, que carrega o projeto inteiro), e os afetados quando mexer em código compartilhado. Lint, typecheck, afetados desde a base e ponta a ponta são do `aceite.sh`, uma vez, no fechamento: não rodar à mão antes. **A fase B nunca roda a suíte inteira** (`CMD_SUITE_COMPLETA`, o runner de testes sem filtro, todos os ponta a ponta): a fase C já roda a suíte completa depois de integrar, e regressão achada lá vira fatia de correção. Rodar nas duas custava de 5 a 12 min por fatia G. Exceção só quando a spec ou o `workspace.md` pedem um conjunto maior por um motivo que a suíte da fase C não cobre.
 3. **Não tocar documento compartilhado.** Nada no repositório de specs muda na fase B, exceto `estado/LA2612161430-07.json` e `aprendizados/LA2612161430-07.md` em `$ESTEIRA_RAIZ/docs/esteira/`, sem commit. Referências também não mudam. Termo novo, invariante, decisão estrutural e qualquer outro aprendizado vão para o arquivo de aprendizado, já classificados. O código pode usar o termo novo; o verificador lê esse arquivo como extensão do domínio. Sem aprendizado, o arquivo tem uma linha: `Sem aprendizado: <motivo>`.
 4. **Commit** `LA2612161430-07: <nome>` em cada projeto alterado, no branch `esteira/LA2612161430-07`, **antes** de verificar: o verificador lê o diff commitado, e o cache do `aceite.sh`, que só grava com árvore limpa, vale para o fechamento.
 5. **Freios e verificação juntos.** Numa mesma mensagem, em primeiro plano, duas frentes: `./aceite.sh LA2612161430-07 --fase b --sem-verificacao` (testes da fatia, testes afetados desde a base, lint, typecheck, ponta a ponta da fatia e as conferências mecânicas; termina com `TESTES OK`, nunca com `ACEITE OK`) e o subagente `verificador` (ou as lentes da multilente), sem nada da conversa da implementação, com o `commit_inicio` de cada projeto para ler os diffs. **O verificador não roda a suíte**: os freios são do aceite, e o verificador só roda um teste isolado quando precisa provar um exemplo ou uma invariante. O tempo da etapa é o maior dos dois, não a soma.
 6. **Consolidar.** Freio falhou ou verificação reprovou: seguir a escada de `references/autonomia.md`. Falha só de forma (texto, nome, README, comentário) se corrige e reverifica sem contar como reprovação; reprovação de comportamento volta a quem implementou a camada, com advisor na segunda; no limite da política, replanejar com o advisor e verificar de novo do zero (degrau 2), **nunca bloquear**. Depois de corrigir: commit, gravar em `estado/LA2612161430-07.json` o `verificacao_commit` (o commit verificado, por projeto) e repetir o passo 5 com o aceite e **só a lente que reprovou**, olhando `verificacao_commit..HEAD` e os itens reprovados; o aceite cobre o resto de forma mecânica. Só o degrau 2 volta a todas as lentes. Registrar cada reprovação (passo do roteiro, motivo, se é de forma ou de comportamento) e o degrau em `estado/LA2612161430-07.json`.
-7. **Aceite:** aprovada, gravar `verificacao: APROVADA` e rodar `./aceite.sh LA2612161430-07 --fase b`. A árvore é a dos freios, então os testes saem do cache em segundos e o script imprime `ACEITE OK`. Falhou: corrigir e voltar ao passo 5.
+7. **Aceite:** aprovada, gravar `verificacao: APROVADA` e `verificacao_aprovada_commit` (o HEAD de cada projeto afetado, o mesmo que o verificador leu) e rodar `./aceite.sh LA2612161430-07 --fase b`. A árvore é a dos freios, então os testes saem do cache em segundos e o script imprime `ACEITE OK`. Falhou: corrigir e voltar ao passo 5. Qualquer commit depois da aprovação, mesmo de forma, invalida a aprovação: o aceite reprova até a reverificação do que mudou.
 8. Gravar `status: aceita` em `estado/LA2612161430-07.json`.
 9. **Bloco de fechamento:** rodar de novo e mostrar na conversa a saída do `aceite.sh` (o cache torna isso imediato quando nada mudou) e a última linha do relatório do verificador. O avaliador do `/goal` só enxerga a conversa.
 
@@ -128,23 +129,27 @@ Roda no repositório de specs; os projetos estão em `..`. Para cada fatia da on
 2. Gravar em `estado/LA2612161430-07.json` o `base_integracao`: o hash atual da branch principal de cada projeto. Fatia direta: antes, `git checkout <principal>` em cada projeto.
 3. Merge em cada projeto com commits no branch: `git -C ../<projeto> merge --no-ff esteira/LA2612161430-07`. Conflito em arquivo gerado (contrato, lockfile, migration gerada): regenerar. Conflito em código: tentar resolver; não resolvendo, `merge --abort` e `git revert -m 1` nos projetos em que o merge já entrou (a fatia nunca fica meio integrada), voltar a fatia para `pronta` marcada `sozinha: true` e seguir.
 4. Instalar dependências nos checkouts principais se o lockfile mudou; `CMD_CONTRATO` se houver, commitando se mudou. Rodar `./aceite.sh LA2612161430-07 --fase c`. Quando a branch principal não andou desde o `commit_inicio` (sempre, na fatia direta), a árvore integrada é a mesma da fase B e o aceite sai do cache em segundos. Falhou: `git revert -m 1` do merge em cada projeto, regenerar o contrato, fatia para `pronta` com `sozinha: true`.
-5. **Aplicar o aprendizado** de `aprendizados/LA2612161430-07.md` conforme `references/aprendizado.md`: domínio, ADRs com ID agora (`ADR-<prefixo>-NN`), escopo. Conflito entre aprendizados de fatias da mesma onda é decisão estrutural.
+5. **Aplicar o aprendizado** de `aprendizados/LA2612161430-07.md` conforme `references/aprendizado.md`: domínio, ADRs com ID agora (`ADR-<prefixo>-NN`), escopo, itens `[substitui]` na linha "Substitui" da spec e, se a fatia criou módulo ou pasta nova, uma linha no "Mapa do código" do `AGENTS.md` do projeto (commit `LA2612161430-07: mapa` no projeto). Conflito entre aprendizados de fatias da mesma onda é decisão estrutural.
 6. **Propagar** para as specs ainda não implementadas.
 7. Commit `LA2612161430-07: integração` no repositório de specs, status `implementada` na tabela de escopo da fatia, na spec e no `progresso.json`, com duração, custo e tempo de testes. `./esteira-worktree.sh remover LA2612161430-07`.
 
-Depois de integrar a onda: **suíte completa** (`CMD_SUITE_COMPLETA` em cada projeto; é o único lugar da esteira onde ela roda, e pode rodar enquanto o aprendizado é aplicado, desde que a sessão espere o resultado antes de terminar) se a onda teve mais de uma fatia, se alguma mexeu em migration, seed, fixture ou código compartilhado, ou se é a vez pela política. Falhou: descobrir pelos commits qual fatia quebrou e registrar fatia de correção no escopo dela, com o próximo ID do prefixo dela. Correção de regressão é sempre permitida.
+Depois de integrar a onda: **suíte completa** (`./suite.sh`, que roda `CMD_SUITE_COMPLETA` em cada projeto e guarda o resultado pela árvore; é o único lugar da esteira onde ela roda, e pode rodar enquanto o aprendizado é aplicado, desde que a sessão espere o resultado antes de terminar) se a onda teve mais de uma fatia, se alguma mexeu em migration, seed, fixture ou código compartilhado, ou se é a vez pela política. Falhou: descobrir pelos commits qual fatia quebrou e registrar fatia de correção no escopo dela, com o próximo ID do prefixo dela. Correção de regressão é sempre permitida.
 
-Por fim: somar custos, conferir o orçamento total da política (estourou: `situacao: orcamento_esgotado`), atualizar `progresso.md` (só as 3 últimas ondas em texto; as anteriores vão para `progresso-historico.md`, ver `references/progresso.md`), `resumo_curto`, limpar `onda` e **executar a fase A na mesma sessão**: o domínio, o escopo e o aprendizado recém-aplicado já estão no contexto, e uma sessão nova gastaria minutos relendo tudo.
+Por fim: somar custos, conferir o orçamento total da política (estourou: `situacao: orcamento_esgotado`), atualizar `progresso.md` (só as 3 últimas ondas em texto; as anteriores vão para `progresso-historico.md`, ver `references/progresso.md`), `resumo_curto`, limpar `onda` e **executar a fase A na mesma sessão**: o domínio, o escopo e o aprendizado recém-aplicado já estão no contexto, e uma sessão nova gastaria minutos relendo tudo. Se a fase A não montar onda nenhuma, o encerramento também roda nesta sessão.
 
 ### Encerramento
 
 Quando a fase A não monta onda nenhuma:
 
 1. Fatias `adiada` que ainda não tiveram a rodada final: voltar para `pronta`, marcadas `rodada_final: true`, e terminar (o laço volta à fase A com todo o aprendizado acumulado).
-2. Suíte completa. Falhou: fatia de correção e terminar (o laço volta à fase A).
+2. `./suite.sh`. Se a fase C acabou de testar a mesma árvore, sai do cache em segundos. Falhou: fatia de correção e terminar (o laço volta à fase A).
 3. Relatório final no `progresso.md`, com cada pendência (adiada ou bloqueada por fato externo), o histórico da escada e o fato que falta.
 4. `docs/esteira/retrospectiva.md` pelo modelo de `references/retrospectiva.md`.
 5. `situacao: concluida`, ou `concluida_com_pendencias` se sobrou fatia adiada ou bloqueada.
+
+### Reabertura
+
+Sistema `concluida` ou `concluida_com_pendencias` e funcionalidade nova especificada depois: rodar `./esteira.sh` de novo. O script volta a situação para `em_andamento` e roda a fase A, que acrescenta as fatias novas (passo 2) e segue o laço normal, com o encerramento no fim. Sem funcionalidade nova pronta, a situação anterior volta e o script sai sem sessão de encerramento nem suíte. A retrospectiva da execução nova é acrescentada no topo da `retrospectiva.md`, com a data.
 
 ## Advisor
 
@@ -181,5 +186,8 @@ Gatilhos e ritual em `references/advisor.md`. Vale para o orquestrador e para o 
 - Implementar item do não escopo.
 - Decidir algo estrutural fora da política.
 - Recriar o banco, ou rodar a suíte completa fora dos gatilhos, ou na fase B.
+- Rodar os testes da fatia filtrando só pelo nome, ou rodar à mão na fase B o que o `aceite.sh` roda.
+- Commit depois da aprovação do verificador sem reverificar o que mudou.
+- Rodar a suíte completa fora do `suite.sh`.
 - Deixar o `progresso.md` crescer com o histórico de todas as ondas.
 - Reescrever histórico (use `revert`), `reset --hard`, push ou deploy. Para limpar checkout, `git stash -u`.

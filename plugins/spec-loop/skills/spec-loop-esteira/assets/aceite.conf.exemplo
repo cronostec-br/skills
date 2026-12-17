@@ -17,6 +17,10 @@ BRANCH_PRINCIPAL="main"
 # Diretórios de teste, relativos à raiz de cada projeto (os que não existem são ignorados)
 TESTES_DIRS="src test tests e2e"
 # Comandos rodados dentro de cada projeto afetado
+# Testes da fatia por arquivo: o aceite.sh acrescenta o ID e os arquivos de teste que citam a fatia.
+# Preferível ao CMD_TESTES_FATIA: filtrar só pelo nome carrega todos os arquivos do projeto (e clona um banco
+# por arquivo). Vazio = usa CMD_TESTES_FATIA, ao qual o aceite.sh acrescenta só o ID.
+CMD_TESTES_ARQUIVOS="npx vitest run --passWithNoTests -t"
 CMD_TESTES_FATIA="npm run test:fatia --"
 CMD_LINT="npm run lint"
 CMD_TYPECHECK="npm run typecheck"
@@ -27,9 +31,14 @@ CMD_TESTES_AFETADOS="npx vitest run --passWithNoTests --changed"
 E2E_DIR="e2e"
 CMD_E2E_FATIA="npm run e2e -- --grep"
 CMD_INSTALAR="npm ci"
+# Suíte completa: só o suite.sh a roda (fase C e encerramento), uma vez por árvore dos projetos
 CMD_SUITE_COMPLETA="npm run test:completo"
 # Arquivo de lock: igual ao da branch principal permite clonar node_modules em vez de instalar (pasta isolada)
 LOCKFILE="package-lock.json"
 DEPENDENCIAS_DIR="node_modules"
 # Regenerar contrato depois de integrar (vazio = não há); rodado na raiz do workspace
 CMD_CONTRATO="(cd meu-sistema-api && npm run openapi) && (cd meu-sistema-frontend && npm run api:gerar)"
+# Opcionais (o aceite.sh tem padrões para vitest, jest, mocha e playwright):
+# TESTE_PULADO_RE    marcadores de teste pulado ou focado que a fatia não pode acrescentar
+# ASSERCAO_RE        o que conta como linha de asserção num teste que já existia
+# TESTE_ARQ_RE       o que é arquivo de teste

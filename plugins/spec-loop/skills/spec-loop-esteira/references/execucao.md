@@ -4,7 +4,7 @@
 
 - As três skills (`spec-loop`, `spec-loop-entrevista`, `spec-loop-esteira`) instaladas no Claude Code (plugin, pasta de usuário ou `.claude/skills/` do repositório de specs). Uma cópia só de cada: duas skills com o mesmo nome deixam o prompt "Use a skill spec-loop-esteira" ambíguo.
 - Workspace: o repositório de specs e os projetos clonados lado a lado na mesma pasta, cada um na branch principal, árvore limpa.
-- A preparação copia `esteira.sh`, `aceite.sh` e `esteira-worktree.sh` para a raiz do repositório de specs, escreve `.claude/settings.json` (de `assets/claude-settings.exemplo.json`, ajustado à stack; as regras de `deny` valem mesmo em modo auto), copia o squad para `.claude/agents/` e cria os links na raiz do workspace.
+- A preparação copia `esteira.sh`, `aceite.sh`, `suite.sh` e `esteira-worktree.sh` para a raiz do repositório de specs, escreve `.claude/settings.json` (de `assets/claude-settings.exemplo.json`, ajustado à stack; as regras de `deny` valem mesmo em modo auto), copia o squad para `.claude/agents/` e cria os links na raiz do workspace.
 
 ## Requisitos
 
@@ -18,6 +18,7 @@
       .projects["\($ws)/\($n)-esteira-F\($i|tostring|if length<2 then "0"+. else . end)"] += {hasTrustDialogAccepted: true})' \
       ~/.claude.json > /tmp/cj && cp /tmp/cj ~/.claude.json
     ```
+    Com IDs de funcionalidade (`LA2612161430-07`), registre as pastas de cada prefixo quando a funcionalidade for especificada, trocando o nome da pasta por `"\($ws)/\($n)-esteira-LA2612161430-\($i|tostring|if length<2 then "0"+. else . end)"`.
 - Modo `auto` depende do modelo: confira no log (`"permissionMode":"auto"` na linha `init`). Se cair em `default`, o que não estiver no `allow` é negado.
 - Advisor exige a API da Anthropic. Variáveis que desligam a busca de feature flags (como `DISABLE_TELEMETRY`) desligam o advisor em silêncio; o script avisa.
 - `jq`, `git` com suporte a worktree e `timeout` (no macOS, `gtimeout`, do pacote coreutils). Sem ele, o limite de tempo por fatia não é aplicado.
@@ -50,6 +51,7 @@ A esteira faz commits, branches e merges locais em todos os repositórios do wor
 ## Acompanhar
 
 - `docs/esteira/progresso.md`: percentual, onda atual, estimativa, custo.
+- `docs/esteira/logs/tempos.tsv`: data, fatia, etapa, rótulo, segundos e resultado de cada sessão, teste do aceite e suíte. `sort -t$'\t' -k5 -n -r docs/esteira/logs/tempos.tsv | head` mostra onde o tempo foi.
 - `docs/esteira/logs/`: um log por invocação (`goal-LA2612161430-07.log`, `fase-a-...log`, `ciclo3-fase-c.log`...), em JSON por linha; `esteira.out` tem uma linha por onda.
 
 ## Interromper e retomar
@@ -58,7 +60,7 @@ A esteira faz commits, branches e merges locais em todos os repositórios do wor
 
 ## Quando o script para
 
-- `situacao: concluida`: sistema concluído. Leia `progresso.md` e `retrospectiva.md`.
+- `situacao: concluida`: sistema concluído. Leia `progresso.md` e `retrospectiva.md`. Especificou funcionalidade nova depois? Rode `./esteira.sh` de novo: ele reabre só para ela (ver "Reabertura" no `SKILL.md`).
 - `situacao: erro`: a preparação achou falta da entrevista. Resolva e rode de novo.
 - `situacao: orcamento_esgotado`: o orçamento total da política acabou. Aumente na política e rode de novo para continuar.
 - Três ciclos seguidos sem fechar fatia: problema de ambiente (permissão, pasta não confiável, banco, crédito). Veja os logs da última fase C.
@@ -70,7 +72,10 @@ O tempo de relógio é quase o número de ondas vezes a duração média do goal
 1. **Mais fatias por onda:** política com "Crítica em paralelo: com não críticas" e fatias com tabelas disjuntas (`paralelismo.md`).
 2. **Menos sessões por fatia:** P e M sem squad; multilente só em crítica; consultores só em crítica.
 3. **Menos repetição:** modo direto sem worktree e sem instalação; aceite com cache pela árvore; fase C e fase A na mesma sessão.
-4. **Testes rápidos:** só afetados durante a fatia; suíte completa só nos gatilhos (ver `testes.md` da `spec-loop`).
+4. **Testes rápidos:** testes da fatia por arquivo, nunca só pelo nome; nível 2 só no aceite; suíte completa só no `suite.sh`, uma vez por árvore (ver `testes.md` da `spec-loop`).
+5. **Menos reprovação:** "Encaixe no código" e "Substitui" preenchidos na spec, e invariante, ponta a ponta, teste pulado e asserção alterada conferidos pelo aceite em segundos, antes de custar uma rodada do verificador.
+
+Antes de mexer na política para ganhar tempo, olhe o `logs/tempos.tsv`: ele diz se o tempo está nas sessões, nos testes ou na suíte.
 
 ## Limitações conhecidas
 

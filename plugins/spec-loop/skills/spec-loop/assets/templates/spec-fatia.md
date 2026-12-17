@@ -8,6 +8,7 @@
 - **Projetos afetados:** <api>, <web>
 - **Área:** <área de domínio>
 - **ADR relevante:** ADR-<prefixo>-NN-titulo (ou "nenhuma")
+- **Substitui:** <exemplos de outras fatias cujo comportamento esta muda, "F03 E2 (motivo)", ou caminho de teste legado sem ID; ou "nada">
 - **Revisões:** <"revisada após LA2612161430-05: motivo", uma linha por revisão>
 
 <!-- Arquivo: docs/specs/<area>/<prefixo>-NN-nome.md. O título começa pelo ID seguido de ponto: é por ele que
@@ -21,6 +22,14 @@
 
 - `<projeto>`: <o que muda nele, em uma linha>
 
+**Encaixe no código** (sistema que já tem código; lido do repositório na entrevista ou na fase A):
+
+- Altera: `<arquivo ou módulo>` (<o quê>)
+- Segue o padrão de: `<arquivo de uma fatia parecida>`
+- Testes existentes que tocam este comportamento: `<arquivo>` (<IDs>)
+
+<!-- Sistema novo, sem código ainda: "não se aplica". -->
+
 ## 3. Escopo
 
 Entra:
@@ -33,6 +42,8 @@ Não entra (detalhado na seção 11):
 
 Usa, sem redefinir: [`<termo>`](../../dominio.md#glossario).
 Invariantes envolvidas: INV-NN.
+
+<!-- Cada invariante listada aqui precisa de um teste que tenta violá-la, com o ID dela no nome. O aceite.sh confere. -->
 
 <!-- Se precisou escrever uma definição aqui, pare: o termo vai para o dominio.md primeiro. -->
 
@@ -99,9 +110,10 @@ Invariantes envolvidas: INV-NN.
 <!-- Máximo de dez itens. Cada um verificável por máquina.
      Na esteira, esta lista é copiada para o /goal da fatia: escreva cada item como algo que uma saída de comando ou um teste demonstra. -->
 
-- [ ] Cada linha da seção 6 tem um teste com o mesmo identificador e ele passa
-- [ ] Caminho principal da seção 9 coberto por um teste de ponta a ponta (ou "não se aplica")
-- [ ] Lint, typecheck e testes do nível 2 passam
+<!-- Não repita aqui o que o aceite.sh já confere (exemplos testados, invariantes, ponta a ponta do caminho
+     principal, lint, typecheck, testes afetados): no goal, cada item pede evidência, e item repetido vira
+     teste rodado à mão. Escreva só o que é desta fatia. -->
+
 - [ ] <item>
 
 ## 11. Fora de escopo

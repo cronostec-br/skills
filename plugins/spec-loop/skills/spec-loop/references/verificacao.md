@@ -19,16 +19,19 @@ Não recebe: a conversa da implementação, resumo de quem implementou, nem expl
 3. **Critério de aceite.** Item por item, com evidência (arquivo, linha, saída de comando).
 4. **Entrega a mais.** Procura no diff qualquer comportamento, campo, tabela, endpoint ou tela que a spec não pede. Item listado em "Fora de escopo" implementado é falha grave.
 5. **Vocabulário.** Procura no diff nomes novos (tabela, coluna, classe, função pública, rota) que não correspondem a termo do `dominio.md`. Sinônimo proibido usado é falha.
-6. **Invariantes.** Para cada INV citada na seção 4 da spec, confirma que existe teste tentando violá-la.
-7. **Interface.** Cada tela da seção 9 existe, trata os estados listados e consome os endpoints indicados. O caminho principal tem teste de ponta a ponta.
+6. **Invariantes.** Para cada INV citada na seção 4 da spec, confirma que o teste com o ID dela de fato tenta violá-la (a existência do teste o `aceite.sh` já confere).
+7. **Interface.** Cada tela da seção 9 existe, trata os estados listados e consome os endpoints indicados. A existência do ponta a ponta do caminho principal o `aceite.sh` confere; aqui, se ele percorre o caminho certo.
+8. **Comportamento substituído.** Teste de outra fatia com asserção alterada só vale se a spec ou o aprendizado da fatia declara em "Substitui", e o novo valor segue a regra nova. Alterado sem declarar é falha.
 
 Em fatia marcada como crítica, a skill `spec-loop-esteira` roda esta verificação com várias lentes em paralelo.
+
+**A aprovação vale para um commit.** Quem chamou o verificador grava, com a aprovação, o commit verificado de cada projeto (`verificacao_aprovada_commit`). Commit novo depois disso, mesmo pequeno, exige reverificar o que mudou; o `aceite.sh` reprova se o HEAD não for o aprovado.
 
 **Reverificação.** Com uma base (`verificacao_commit` por projeto), o verificador olha o diff dessa base até agora, os itens que reprovaram e o que esse diff tocar, não a fatia inteira de novo.
 
 ## Quando reprova
 
-Qualquer item dos passos 1 a 7 em falha. Não existe "aprovado com ressalvas": ou a ressalva vira item a corrigir, ou não era ressalva.
+Qualquer item dos passos 1 a 8 em falha. Não existe "aprovado com ressalvas": ou a ressalva vira item a corrigir, ou não era ressalva.
 
 O verificador não corrige o código. Ele relata. A correção volta para a implementação, e a verificação seguinte é de novo em sessão limpa.
 
@@ -40,7 +43,7 @@ e não tem acesso à conversa de quem escreveu. Isso é intencional.
 
 Anexos: spec da fatia, dominio.md, AGENTS.md, [ADR], diff.
 
-Siga references/verificacao.md da skill spec-loop, passos 1 a 7, nesta ordem.
+Siga references/verificacao.md da skill spec-loop, passos 1 a 8, nesta ordem.
 Não corrija nada. Não suponha intenção: se a spec não pede, é entrega a mais.
 Responda no formato de relatório abaixo.
 ```
@@ -60,6 +63,7 @@ Resultado: APROVADA | REPROVADA
 5. Vocabulário: ok | <nome no código> não está no domínio
 6. Invariantes: INV-NN ok | INV-NN sem teste
 7. Interface: ok | <tela, estado ou teste faltando>
+8. Substituído: nada | ok | <teste alterado sem declarar>
 
 Para corrigir:
 - <lista objetiva>

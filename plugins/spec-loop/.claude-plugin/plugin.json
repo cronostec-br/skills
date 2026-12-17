@@ -1,6 +1,6 @@
 {
   "name": "spec-loop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Método spec-loop: desenvolvimento orientado a specs, em loop, para projetos em que a maior parte do código é escrita por agente. Inclui a entrevista que especifica o sistema e a esteira que implementa as fatias de forma autônoma.",
   "author": {
     "name": "Lucas Amaral",

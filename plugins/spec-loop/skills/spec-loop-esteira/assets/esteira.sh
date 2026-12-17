@@ -6,6 +6,8 @@
 #   fase A: planeja a onda, refina as specs com o aprendizado, escreve os goals, prepara onde cada goal trabalha
 #   fase B: um /goal por fatia, em paralelo; parada = aceite da fatia
 #   fase C: integra uma a uma, aplica o aprendizado e propaga; na mesma sessão, já planeja a próxima onda (fase A)
+#           e, se não houver próxima onda, faz o encerramento
+# Sistema já concluído e funcionalidade nova especificada depois: rodar de novo reabre a esteira só para ela.
 # Todo o estado fica em docs/esteira/ do repositório de specs. Pode interromper e rodar de novo.
 set -uo pipefail
 
@@ -69,11 +71,16 @@ rodar() {
   local dir="$1" rotulo="$2" segundos="$3" prompt="$4" log="$LOGS/$2.log"; shift 4
   echo "=== $(date '+%F %T') ===" >> "$log"
   local cmd=(claude -p "$prompt" "$@" --model "$MODELO" --advisor "$ADVISOR" --permission-mode "$PERMISSAO" --output-format stream-json --verbose)
+  local ini rc; ini="$(date +%s)"
   if [ -n "$segundos" ] && [ -n "$TIMEOUT_CMD" ]; then
-    (cd "$dir" && "$TIMEOUT_CMD" "${segundos}s" "${cmd[@]}" >> "$log" 2>&1)
+    (cd "$dir" && "$TIMEOUT_CMD" "${segundos}s" "${cmd[@]}" >> "$log" 2>&1); rc=$?
   else
-    (cd "$dir" && "${cmd[@]}" >> "$log" 2>&1)
+    (cd "$dir" && "${cmd[@]}" >> "$log" 2>&1); rc=$?
   fi
+  # Tempo de relógio de cada sessão, ao lado dos tempos de teste que o aceite.sh e o suite.sh gravam
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "${ESTEIRA_FATIA:--}" "sessao" "$rotulo" \
+    "$(( $(date +%s) - ini ))" "rc=$rc" >> "$LOGS/tempos.tsv"
+  return "$rc"
 }
 
 # Goal de uma fatia, com retomada. Uma sessão -p pode sair limpa ("success") com o trabalho pela metade
@@ -123,6 +130,17 @@ if [ ! -f "$ESTADO" ]; then
   [ -f "$ESTADO" ] || { echo "A preparação não criou $ESTADO. Veja $LOGS/preparacao.log."; exit 1; }
 fi
 
+# Reabertura: sistema concluído numa execução anterior. Uma funcionalidade especificada depois entra pela
+# fase A; se não houver nada novo, a situação anterior volta e o script sai sem encerramento nem suíte.
+REABERTA=""
+case "$(ler .situacao)" in
+  concluida|concluida_com_pendencias)
+    REABERTA="$(ler .situacao)"
+    jq '.situacao = "em_andamento" | .onda = []' "$ESTADO" > "$ESTADO.tmp" && mv "$ESTADO.tmp" "$ESTADO"
+    echo "$(date '+%F %T') esteira $REABERTA reaberta: procurando funcionalidades novas"
+    ;;
+esac
+
 ciclos_parados=0
 for ((volta = 1; volta <= MAX; volta++)); do
   case "$(ler .situacao)" in
@@ -140,6 +158,11 @@ for ((volta = 1; volta <= MAX; volta++)); do
   ONDA="$(ler '.onda | join(" ")')"
   CICLO="$(ler .ciclo)"
 
+  if [ -z "$ONDA" ] && [ -n "$REABERTA" ] && [ "$volta" -eq 1 ]; then
+    jq --arg s "$REABERTA" '.situacao = $s' "$ESTADO" > "$ESTADO.tmp" && mv "$ESTADO.tmp" "$ESTADO"
+    echo "Nenhuma funcionalidade nova pronta para a esteira. Situação mantida: $REABERTA."
+    exit 0
+  fi
   if [ -z "$ONDA" ]; then
     rodar "$RAIZ" "encerramento" "" "$SKILL Execute o encerramento. $SUFIXO"
     continue  # o encerramento pode registrar fatia de correção; o laço confere de novo
@@ -156,7 +179,7 @@ for ((volta = 1; volta <= MAX; volta++)); do
     MIN="$(jq -r '.limite_minutos // empty' "$EF" 2>/dev/null)"
     if [ -z "$WT" ] || [ ! -d "$WT" ] || [ ! -f "$DIR/goals/$F.md" ]; then echo "Fase A não preparou $F."; continue; fi
     (
-      export ESTEIRA_SLOT="$slot"
+      export ESTEIRA_SLOT="$slot" ESTEIRA_FATIA="$F"
       goal_da_fatia "$F" "$WT" "$MIN"
     ) &
     pids="$pids $!"
@@ -164,7 +187,7 @@ for ((volta = 1; volta <= MAX; volta++)); do
   for p in $pids; do wait "$p"; done
 
   # Fase C da onda e fase A da próxima, na mesma sessão (o contexto da integração já está carregado)
-  rodar "$RAIZ" "ciclo$CICLO-fase-c" "" "$SKILL Execute a fase C (integração da onda) e, ao terminar, a fase A da próxima onda, na mesma sessão. $SUFIXO"
+  rodar "$RAIZ" "ciclo$CICLO-fase-c" "" "$SKILL Execute a fase C (integração da onda) e, ao terminar, a fase A da próxima onda, na mesma sessão. Se a fase A não montar onda nenhuma, execute também o encerramento nesta sessão. $SUFIXO"
 
   if [ "$(avanco)" != "$antes" ]; then ciclos_parados=0; else ciclos_parados=$((ciclos_parados + 1)); fi
   # Ciclos sem avanço são problema de ambiente (interno): uma sessão conserta e a esteira segue.

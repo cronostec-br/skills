@@ -72,8 +72,8 @@ Com a confirmação, gere, nesta ordem:
 3. `docs/escopo/<prefixo>-<nome>.md`, com recorte, não escopo, premissas, a tabela de ordem das fatias e o checklist da funcionalidade. `docs/escopo.md` só se ainda não existir (sistema novo) ou se o recorte da versão mudou.
 4. `docs/politica-esteira.md`, a partir do ramo de autonomia, se ainda não existir. Template em `references/politica.md`.
 5. O squad em `.claude/agents/`, se ainda não existir, ou só o consultor que a funcionalidade acrescenta. Como compor em `references/squad.md`, templates em `assets/squad/`.
-6. As specs de todas as fatias em `docs/specs/<area>/<prefixo>-NN-nome.md`, em rascunho, com o template da `spec-loop`. Regras de fatiamento e de ID em `references/fatiamento.md`.
-7. `AGENTS.md`, se ainda não existir, com os comandos de teste da stack escolhida (ver `references/testes.md` e `references/stacks/` da `spec-loop`).
+6. As specs de todas as fatias em `docs/specs/<area>/<prefixo>-NN-nome.md`, em rascunho, com o template da `spec-loop`. Regras de fatiamento e de ID em `references/fatiamento.md`. Em sistema com código, cada spec sai com "Encaixe no código" e "Substitui" preenchidos (ver "Sistema que já tem código" em `fatiamento.md`).
+7. `AGENTS.md`, se ainda não existir, com o mapa do código e os comandos de teste da stack escolhida (o de testes da fatia passando os arquivos ao runner, nunca só filtrando pelo nome) (ver `references/testes.md` e `references/stacks/` da `spec-loop`).
 
 Por fim, percorra o checklist "pronto para a esteira" (o do `docs/escopo.md` e o da funcionalidade) e mostre ao usuário o que ficou marcado e o que falta. O que faltar é trabalho dele ou pergunta sua, não da esteira.
 

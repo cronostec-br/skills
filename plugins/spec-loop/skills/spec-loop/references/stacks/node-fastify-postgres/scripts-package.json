@@ -2,11 +2,12 @@
   "scripts": {
     "test:unit": "vitest run --project unit",
     "test:afetados": "vitest run --changed --passWithNoTests",
-    "test:fatia": "vitest run -t",
+    "test:fatia": "sh -c 'a=$(grep -rlE \"(^|[^A-Za-z0-9_-])$1([^0-9A-Za-z-]|$)\" src tests --include=*.test.ts --include=*.spec.ts 2>/dev/null); [ -n \"$a\" ] || { echo \"nenhum teste cita $1\"; exit 0; }; exec vitest run --passWithNoTests -t \"$1\" $a' --",
     "test:area": "vitest run --project integracao",
     "test:completo": "vitest run",
     "test:db:subir": "docker compose -f docker-compose.test.yml up -d",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tsbuildinfo",
     "lint": "eslint --cache --cache-location .cache/eslint/ ."
-  }
+  },
+  "_comentario_test_fatia": "Acha os arquivos que citam a fatia e passa só eles ao vitest. Só com -t, o vitest carrega todos os arquivos e o setup clona um banco para cada um."
 }

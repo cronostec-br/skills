@@ -16,6 +16,18 @@ Fonte de tudo: `estado/*.json`, `aprendizados/*.md`, `progresso.json` e os logs.
 - Tempo de relógio: <total>; custo: US$ <total>
 - Previsto x real: <fatias cujo minutos por ponto ficou acima de 2x a média, com o tamanho previsto>
 
+## Onde foi o tempo
+
+Do `logs/tempos.tsv`, somado por etapa e por fatia.
+
+| Etapa | Total | Média por fatia | Maior (fatia) |
+|---|---|---|---|
+| Sessões: fase A, goal, fase C, encerramento | | | |
+| Aceite: testes da fatia, afetados, lint, typecheck, ponta a ponta | | | |
+| Suíte completa (rodadas e do cache) | | | |
+
+Tempo de teste que cresce fatia após fatia aponta teste no nível errado; sessão longa com poucos turnos aponta espera por teste.
+
 ## Reprovações
 
 | Passo da verificação | Vezes | Fatias | Motivo mais comum |

@@ -54,3 +54,12 @@
 - Plano lido de várias tabelas: a legada do `escopo.md` e uma por funcionalidade em `docs/escopo/`, na ordem do momento do prefixo. A fase A acrescenta ao `progresso.json` as fatias de funcionalidades especificadas depois da preparação.
 - Fatia criada pela esteira (correção de regressão, partes de uma quebra a partir da segunda) recebe o próximo número livre do prefixo da fatia de origem; a primeira parte de uma quebra mantém o ID. ADR e invariante criadas na integração usam o prefixo da fatia.
 - `aceite.sh` e `esteira-worktree.sh` aceitam o ID novo (`LA2612161430-07`) e o legado (`F07`) e recusam qualquer outro. O teste de um exemplo exige borda à esquerda do ID, e a checagem de testes de outras fatias reconhece os dois formatos.
+
+## 2026-12-17
+
+- `aceite.sh`: testes da fatia por arquivo (`CMD_TESTES_ARQUIVOS`); reprova teste pulado ou focado acrescentado, asserção de teste de outra fatia alterada sem "Substitui" (spec ou `[substitui]` no aprendizado), invariante da seção 4 sem teste com o ID dela, tela na seção 9 sem ponta a ponta, e verificação aprovada em commit diferente do HEAD (`verificacao_aprovada_commit`). Grava o tempo de cada etapa em `logs/tempos.tsv`. Motivo: checagens mecânicas que só o verificador pegava custavam uma rodada inteira de verificação; e um commit depois da aprovação passava sem ninguém ver.
+- `suite.sh` novo: suíte completa uma vez por árvore. A fase C e o encerramento rodavam a suíte duas vezes sobre o mesmo código.
+- `esteira.sh`: reabre sistema `concluida` para funcionalidade especificada depois (antes saía sem olhar); o encerramento roda na sessão da fase C quando não há próxima onda (uma sessão fria a menos); tempo de cada sessão em `logs/tempos.tsv`.
+- Fase A confere "Encaixe no código" e "Substitui" contra o código atual. Fase B testa só os arquivos da fatia e não roda à mão o que o aceite roda. Fase C aplica `[substitui]` na spec e atualiza o "Mapa do código".
+- Retrospectiva ganha "Onde foi o tempo", lida do `tempos.tsv`.
+- Resolvidas as pendências de 2026-10-04 (4) e (5): a política da entrevista tem "Crítica em paralelo" e "Reprovações antes de escalar", e os agentes do squad citam `<sistema>-specs/docs/`.

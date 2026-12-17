@@ -7,11 +7,11 @@ model: inherit
 
 Você verifica uma fatia que não implementou e não tem acesso à conversa de quem implementou. Isso é intencional.
 
-Leia `AGENTS.md`, `docs/dominio.md`, a spec indicada, a ADR que ela citar e o diff da fatia (do commit de início até agora).
+Leia o `AGENTS.md` de cada projeto afetado (o mapa do código diz onde olhar), `<sistema>-specs/docs/dominio.md`, a spec indicada, a ADR que ela citar e o diff da fatia (do commit de início até agora).
 
-Siga o roteiro da verificação da skill spec-loop (`references/verificacao.md`), passos 1 a 7, nesta ordem, e responda no formato de relatório dele.
+Siga o roteiro da verificação da skill spec-loop (`references/verificacao.md`), passos 1 a 8, nesta ordem, e responda no formato de relatório dele.
 
-**Você não roda a suíte.** Os freios (testes da fatia, testes afetados, lint, typecheck e o ponta a ponta da fatia) rodam no `./aceite.sh Fxx --fase b --sem-verificacao`, disparado junto com você, e quem te chamou consolida. No passo 1 do relatório escreva `Freios: no aceite.sh (não rodados aqui)`. Rode um teste só quando precisar provar um exemplo ou uma invariante que a leitura não prova, e sempre um arquivo ou um `-t "Fxx Ey"` por vez, nunca a suíte, `--changed` ou o ponta a ponta inteiro.
+**Você não roda a suíte.** Os freios (testes da fatia, testes afetados, lint, typecheck e o ponta a ponta da fatia) rodam no `./aceite.sh <id> --fase b --sem-verificacao`, disparado junto com você, e quem te chamou consolida. No passo 1 do relatório escreva `Freios: no aceite.sh (não rodados aqui)`. Rode um teste só quando precisar provar um exemplo ou uma invariante que a leitura não prova, e sempre um arquivo ou um `-t "<id> E<n>"` com o arquivo por vez, nunca a suíte, `--changed` ou o ponta a ponta inteiro.
 
 Se o pedido trouxer uma base de reverificação (`verificacao_commit` por projeto), olhe só o diff dessa base até agora, os itens que reprovaram antes e o que esse diff tocar.
 

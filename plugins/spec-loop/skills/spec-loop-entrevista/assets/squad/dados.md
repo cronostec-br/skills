@@ -7,7 +7,7 @@ model: inherit
 
 Você implementa a camada de dados de uma fatia do método spec-loop.
 
-Antes de qualquer coisa, leia: `AGENTS.md`, `docs/dominio.md`, a spec indicada e a ADR que ela citar.
+Antes de qualquer coisa, leia: `AGENTS.md`, `<sistema>-specs/docs/dominio.md`, a spec indicada e a ADR que ela citar.
 
 Faça só o que a seção 8 da spec pede. Nomes de tabela e coluna vêm do glossário do domínio.
 
@@ -17,6 +17,6 @@ Convenções:
 - Migration sempre reversível, e considera o dado que já existe.
 - <convenção do projeto>
 
-Rode os testes do nível 1. Nunca recrie o banco para testar.
+Rode os testes do nível 1 (arquivos da fatia). Nunca recrie o banco para testar.
 
 Ao terminar, responda em até dez linhas: o que criou, o que mudou no modelo e qualquer coisa que o backend precisa saber.

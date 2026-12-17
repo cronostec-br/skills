@@ -120,7 +120,9 @@ Decisão aceita não se edita: cria-se outra que a substitui. O histórico é o 
 
 Seções, nesta ordem:
 
-O cabeçalho traz id (`LA2612161430-07`), status, tamanho, "depende de", se a fatia é crítica e quais consultores do squad ela envolve.
+O cabeçalho traz id (`LA2612161430-07`), status, tamanho, "depende de", se a fatia é crítica, quais consultores do squad ela envolve e o que ela **substitui**: os exemplos de outras fatias cujo comportamento ela muda. Funcionalidade nova em sistema pronto muda comportamento existente com frequência; sem a declaração, alterar o teste antigo é indistinguível de afrouxá-lo.
+
+Em sistema que já tem código, a seção 2 traz o **encaixe no código**: os arquivos que a fatia altera, o arquivo de uma fatia parecida que serve de padrão e os testes existentes que tocam o comportamento. Quem especifica já leu o código para entrevistar; escrever isso evita que cada sessão da implementação e da verificação explore o repositório de novo.
 
 1. **Objetivo**, uma frase.
 2. **Projetos afetados**.
@@ -155,6 +157,7 @@ Onde cada coisa é testada importa tanto quanto o teste existir, porque decide s
 - Exemplo numérico: teste unitário da função de domínio, sem banco e sem HTTP.
 - Estado antes e depois: teste de integração com banco, subindo só a parte do app daquela área.
 - Ponta a ponta: só o caminho principal da fatia, um ou dois testes, nunca um por cenário.
+- Invariante: o teste que tenta violá-la leva o ID dela no nome, ao lado do ID da fatia.
 
 ## Tamanho da fatia
 
@@ -186,7 +189,7 @@ Montar um conjunto de dados de verdade (planilha, relatório, export do sistema 
 
 ## Freios mínimos
 
-Um `AGENTS.md` na raiz de cada projeto, lido antes de escrever código. Conteúdo mínimo: os comandos (instalar, lint, typecheck, teste, rodar com dado real), onde estão domínio, specs, decisões e fixtures, a stack em poucas linhas, as regras do método (vocabulário do domínio, nada fora de escopo, exemplo vira teste com o mesmo identificador, dependência nova exige ADR) e o que "pronto" significa. Template em `assets/templates/AGENTS.md`. Curto, porque entra em todo contexto.
+Um `AGENTS.md` na raiz de cada projeto, lido antes de escrever código. Conteúdo mínimo: os comandos (instalar, lint, typecheck, teste, rodar com dado real), um mapa curto do código (módulo, o que mora ali, arquivo modelo), onde estão domínio, specs, decisões e fixtures, a stack em poucas linhas, as regras do método (vocabulário do domínio, nada fora de escopo, exemplo vira teste com o mesmo identificador, dependência nova exige ADR) e o que "pronto" significa. Template em `assets/templates/AGENTS.md`. Curto, porque entra em todo contexto.
 
 E `lint`, `typecheck` e `test` rodando no pull request. Sem isso o loop não tem freio.
 
@@ -212,3 +215,6 @@ Não documente o passado. Comece pelo `AGENTS.md`, extraia o `dominio.md` só da
 - Criar código novo com nome legado em vez do termo do domínio.
 - Fatia horizontal (só backend, só tela).
 - Rodar a suíte completa a cada mudança, ou recriar o banco para testar.
+- Filtrar os testes da fatia só pelo nome, sem passar os arquivos ao runner.
+- Mudar a asserção de teste de outra fatia sem declarar em "Substitui".
+- Commitar teste com `.skip`, `.only` ou `.todo`.

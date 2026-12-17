@@ -151,7 +151,7 @@ Ainda no Claude Code, dentro do repositório de specs, peça:
 Use a skill spec-loop-esteira e faça a preparação da esteira.
 ```
 
-A preparação confere o checklist, copia os scripts (`esteira.sh`, `aceite.sh`, `esteira-worktree.sh`) para o repositório de specs, configura permissões e agentes e cria o arquivo de progresso.
+A preparação confere o checklist, copia os scripts (`esteira.sh`, `aceite.sh`, `suite.sh`, `esteira-worktree.sh`) para o repositório de specs, configura permissões e agentes e cria o arquivo de progresso.
 
 Depois disso, inicie o laço no terminal. Ele roda por horas, então deixe-o desacoplado:
 
@@ -177,6 +177,8 @@ O laço termina quando todas as fatias estão implementadas e a suíte completa 
 - **Progresso:** `docs/esteira/progresso.md` mostra o percentual, a onda atual, a estimativa de término e o custo.
 - **Logs:** em `docs/esteira/logs/`, com um arquivo por fatia e por fase.
 - **Parar:** `kill $(cat docs/esteira/esteira.pid)`.
+- **Funcionalidade nova num sistema já concluído:** especifique com a entrevista e rode `./esteira.sh` de novo. A esteira reabre só para as fatias novas.
+- **Onde foi o tempo:** `docs/esteira/logs/tempos.tsv` registra cada sessão e cada etapa de teste.
 - **Retomar:** rode `./esteira.sh` de novo. A esteira integra o que ficou aceito e recoloca na fila o que foi interrompido, sem perder trabalho.
 - **`erro`:** a preparação encontrou algo faltando na entrevista. Resolva o que o log indica e rode de novo.
 - **`orcamento_esgotado`:** o orçamento total da política acabou. Aumente o valor em `docs/politica-esteira.md` e rode de novo para continuar de onde parou.

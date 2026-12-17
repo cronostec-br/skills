@@ -6,9 +6,13 @@ O tempo de teste tem que ficar estável conforme o sistema cresce. Duas coisas o
 
 | Nível | Quando | O que roda |
 |---|---|---|
-| 1 | A cada mudança, durante a fatia | Testes relacionados aos arquivos alterados (pelo grafo de imports) e os testes da fatia (`LA2612161430-07`) |
-| 2 | Ao fechar a fatia, no `aceite.sh`, em paralelo com o verificador | Testes afetados pelo diff da fatia inteira, o ponta a ponta da fatia, mais lint e typecheck |
-| 3 | A cada 3 fatias, no fim, ou por gatilho, sempre na integração (fase C da esteira), nunca dentro da fatia | Suíte completa, em paralelo |
+| 1 | A cada mudança, durante a fatia | Os arquivos de teste que citam a fatia (`LA2612161430-07`) e, ao mexer em código compartilhado, os relacionados pelo grafo de imports |
+| 2 | Ao fechar a fatia, só no `aceite.sh`, em paralelo com o verificador | Testes da fatia, afetados pelo diff da fatia inteira, o ponta a ponta da fatia, mais lint e typecheck |
+| 3 | A cada 3 fatias, no fim, ou por gatilho, sempre na integração (fase C da esteira, pelo `suite.sh`), nunca dentro da fatia | Suíte completa, em paralelo, uma vez por versão do código |
+
+**Testes da fatia por arquivo, não por nome.** Filtrar pelo nome (`vitest -t`, `jest -t`) carrega e prepara todos os arquivos de teste do projeto antes de filtrar: com banco por arquivo, um clone para cada um. O custo cresce com o sistema, não com a fatia. Ache os arquivos que citam o ID e passe só eles ao runner.
+
+**O nível 2 não se roda à mão.** Na esteira, quem implementa roda o nível 1; o nível 2 é do `aceite.sh`, e com o cache por árvore ele não roda duas vezes sobre o mesmo código.
 
 Gatilho do nível 3: a fatia mexeu em migration, seed, fixture, model ou código compartilhado (autenticação, tratamento de erro, configuração). O grafo de imports não enxerga dependência via banco, então nesses casos "afetados" mente.
 
@@ -30,12 +34,15 @@ Por que clone e não rollback por teste: rollback exige que toda a aplicação u
 - Exemplo numérico: unitário da função de domínio. Milissegundos.
 - Estado antes e depois: integração com banco.
 - Ponta a ponta: só o caminho principal da fatia.
+- Teste que tenta violar uma invariante leva o ID dela no nome (`LA2612161430-07 INV-LA2612161430-02 ...`). É o que permite conferir mecanicamente que toda invariante citada na spec tem teste.
+- Nenhum `.skip`, `.only` ou `.todo` commitado: um exemplo pulado passa no runner e some da verificação.
+- Teste de outra fatia não muda de asserção. Quando a fatia muda um comportamento existente, a spec declara em "Substitui" quais exemplos ela troca.
 - Teste de integração sobe só a parte do app daquela área. Se importar o app inteiro, a ferramenta conclui que todo teste depende de tudo e o nível 1 vira suíte completa.
 - Contrato entre backend e frontend: quando o client do frontend é gerado do contrato da API, regenerar e rodar o typecheck do frontend pega quebra de contrato sem subir navegador.
 
 ## Medir
 
-Registre o tempo de teste de cada fatia. Se crescer fatia após fatia, algum teste está no nível errado: um exemplo numérico virou integração, ou um teste importa o app inteiro.
+Registre o tempo de teste de cada fatia (na esteira, `docs/esteira/logs/tempos.tsv`). Se crescer fatia após fatia, algum teste está no nível errado: um exemplo numérico virou integração, ou um teste importa o app inteiro.
 
 ## Stacks
 

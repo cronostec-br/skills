@@ -13,6 +13,10 @@
 #     passo 8; roda em paralelo com o verificador, logo depois do commit. Termina com "TESTES OK", nunca com
 #     "ACEITE OK": o aceite completo roda depois de gravar a verificação e sai do cache.
 #
+# Testes da fatia: com CMD_TESTES_ARQUIVOS, só os arquivos que citam a fatia são passados ao runner. Filtrar só
+# pelo nome (-t) carrega todos os arquivos de teste do projeto e, com banco por arquivo, clona um banco para
+# cada um: o tempo cresce com o tamanho do sistema, não com o da fatia.
+#
 # Cache: testes, lint e typecheck aprovados ficam guardados pela árvore (conteúdo) de todos os projetos.
 # Mesma árvore, mesmo resultado: o fechamento da fase B e a fase C de uma fatia cuja main não andou
 # não rodam tudo de novo. Qualquer mudança de código, em qualquer projeto, invalida o cache.
@@ -41,6 +45,14 @@ CONF="$RAIZ/docs/esteira/aceite.conf"
 . "$CONF"
 ESTADO_F="$RAIZ/docs/esteira/estado/$F.json"
 CACHE="$RAIZ/docs/esteira/cache"
+TEMPOS="$RAIZ/docs/esteira/logs/tempos.tsv"
+mkdir -p "$RAIZ/docs/esteira/logs" 2>/dev/null
+# Marcadores de teste pulado ou focado (vitest, jest, mocha, playwright). Configurável no aceite.conf.
+TESTE_PULADO_RE="${TESTE_PULADO_RE:-\.(skip|todo|only|fixme)\(|(^|[^A-Za-z0-9_.])(xit|xdescribe|xtest|fit|fdescribe)\(}"
+# Linha de asserção: removida ou alterada num teste que já existia, muda o que ele garante.
+ASSERCAO_RE="${ASSERCAO_RE:-expect\(|assert[A-Za-z.]*\(|\.should[.(]|toMatchSnapshot|toMatchInlineSnapshot}"
+# Arquivo de teste (para não mandar arquivo de apoio ao runner)
+TESTE_ARQ_RE="${TESTE_ARQ_RE:-\.(test|spec)\.[cm]?[jt]sx?$}"
 SPECS_REPO="$(basename "$RAIZ")"
 
 # Pasta que contém os projetos lado a lado
@@ -89,17 +101,34 @@ SUJO=0
 for P in $PROJETOS; do [ -d "$DIRP/$P" ] && [ -n "$(git -C "$DIRP/$P" status --porcelain)" ] && SUJO=1; done
 mkdir -p "$CACHE" 2>/dev/null
 
+# Tempo de cada etapa, para a retrospectiva medir onde a fatia gasta (logs/ fica fora do git)
+tempo() { # <rótulo> <segundos> <resultado>
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$F" "aceite-$FASE" "$1" "$2" "$3" >> "$TEMPOS" 2>/dev/null
+}
+
 roda() { # <rótulo> <pasta> <comando>
-  local marca="$CACHE/$CHAVE.$(echo "$1" | tr -c 'a-zA-Z0-9' '_')" saida
-  if [ "$SUJO" -eq 0 ] && [ -f "$marca" ]; then ok "$1 (cache: mesma árvore aprovada em $(cat "$marca"))"; return; fi
-  saida="$(mktemp)"
+  local marca="$CACHE/$CHAVE.$(echo "$1" | tr -c 'a-zA-Z0-9' '_')" saida ini
+  if [ "$SUJO" -eq 0 ] && [ -f "$marca" ]; then ok "$1 (cache: mesma árvore aprovada em $(cat "$marca"))"; tempo "$1" 0 cache; return; fi
+  saida="$(mktemp)"; ini="$(date +%s)"
   if (cd "$2" && bash -c "$3") > "$saida" 2>&1; then
-    ok "$1"
+    ok "$1"; tempo "$1" "$(( $(date +%s) - ini ))" ok
     [ "$SUJO" -eq 0 ] && date '+%F %T' > "$marca"
   else
-    falha "$1"; tail -20 "$saida" | sed 's/^/       /'
+    falha "$1"; tempo "$1" "$(( $(date +%s) - ini ))" falha
+    tail -20 "$saida" | sed 's/^/       /'
   fi
   rm -f "$saida"
+}
+
+# Arquivos de teste de um projeto que citam a fatia: <pasta do projeto> <diretórios> [e2e]
+arquivos_da_fatia() {
+  local pd="$1" dirs="$2" modo="${3:-}" d
+  for d in $dirs; do
+    [ -d "$pd/$d" ] || continue
+    (cd "$pd" && grep -rlE "(^|[^A-Za-z0-9_-])$F([^0-9A-Za-z-]|$)" "$d" 2>/dev/null) \
+      | grep -v -e '/node_modules/' -e '/dist/' | grep -E "$TESTE_ARQ_RE" \
+      | { if [ "$modo" = e2e ]; then cat; else grep -v "^${E2E_DIR:-e2e}/" || true; fi; }
+  done | sort -u | tr '\n' ' '
 }
 
 # Diretórios de teste de todos os projetos
@@ -117,6 +146,31 @@ if [ -n "$SPEC" ]; then
   done
 fi
 
+# 2b. Cada invariante citada na seção 4 tem um teste com o ID dela (o que tenta violá-la). Se ele de fato tenta
+# violar, quem julga é o verificador; a existência é mecânica e falha aqui em segundos.
+if [ -n "$SPEC" ]; then
+  INVS="$(awk '/^## 4\./{s=1;next} /^## [0-9]+\./{s=0} s' "$SPEC" | grep -oE 'INV-([A-Z]{2,3}[0-9]{10}-)?[0-9]+' | sort -u)"
+  for I in $INVS; do
+    # shellcheck disable=SC2086
+    if [ -n "$TODOS_TESTES" ] && grep -rqE "(^|[^A-Za-z0-9_-])$I([^0-9]|$)" $TODOS_TESTES 2>/dev/null; then ok "teste de $I existe"
+    else falha "nenhum teste cita $I (o teste que tenta violá-la leva o ID dela no nome)"; fi
+  done
+fi
+
+# Testes de outras fatias que esta pode alterar: linha "Substitui" do cabeçalho da spec e itens [substitui]
+# do aprendizado da fatia (descobertos na implementação; a fase C os leva para a spec). Aceita "F03 E2",
+# "LA2612161430-03 E2" e caminho de arquivo de teste legado, sem ID ("tests/legado/pedido.test.ts").
+AP="$RAIZ/docs/esteira/aprendizados/$F.md"
+SUBST_TXT=""
+[ -n "$SPEC" ] && SUBST_TXT="$(grep -m1 -E '^\- \*\*Substitui:\*\*' "$SPEC")"
+[ -f "$AP" ] && SUBST_TXT="$SUBST_TXT $(grep -E '^\- \[substitui\]' "$AP")"
+SUBST_IDS="$(grep -oE "($ID_RE) E[0-9]+" <<< "$SUBST_TXT" | sort -u)"
+SUBST_ARQS="$(grep -oE '[A-Za-z0-9_./-]+/[A-Za-z0-9_.-]+' <<< "$SUBST_TXT" | grep -E "$TESTE_ARQ_RE" | sort -u)"
+[ -n "$SUBST_IDS$SUBST_ARQS" ] && echo "       substitui: $(tr '\n' ' ' <<< "$SUBST_IDS $SUBST_ARQS")"
+fora_do_substitui() { # lê IDs da entrada, devolve os que não estão no Substitui
+  if [ -n "$SUBST_IDS" ]; then grep -vxF -f <(printf '%s\n' "$SUBST_IDS"); else cat; fi
+}
+
 # 3 a 5, por projeto afetado
 COMMIT_FATIA=0
 for P in $AFETADOS; do
@@ -128,18 +182,55 @@ for P in $AFETADOS; do
 
   # 3. Testes da fatia, testes afetados pelo diff desde a base (nível 2), lint, typecheck e o ponta a ponta
   # da fatia. Os freios são todos daqui: o verificador só julga e não roda a suíte.
-  roda "$P: testes da fatia ($F)" "$PD" "$CMD_TESTES_FATIA \"$F\""
+  if [ -n "${CMD_TESTES_ARQUIVOS:-}" ]; then
+    ARQS="$(arquivos_da_fatia "$PD" "$TESTES_DIRS")"
+    if [ -n "${ARQS// }" ]; then roda "$P: testes da fatia ($F)" "$PD" "$CMD_TESTES_ARQUIVOS \"$F\" $ARQS"
+    else ok "$P: nenhum arquivo de teste cita $F"; fi
+  else
+    roda "$P: testes da fatia ($F)" "$PD" "$CMD_TESTES_FATIA \"$F\""
+  fi
   [ -n "${CMD_TESTES_AFETADOS:-}" ] && roda "$P: testes afetados desde a base" "$PD" "$CMD_TESTES_AFETADOS $BASE"
   roda "$P: lint" "$PD" "$CMD_LINT"
   roda "$P: typecheck" "$PD" "$CMD_TYPECHECK"
   if [ -n "${CMD_E2E_FATIA:-}" ] && [ -d "$PD/${E2E_DIR:-e2e}" ] && grep -rqE "test(\.[a-z]+)?\([\"'\`]$F([^0-9]|$)" "$PD/${E2E_DIR:-e2e}" 2>/dev/null; then
-    roda "$P: ponta a ponta da fatia ($F)" "$PD" "$CMD_E2E_FATIA \"$F\""
+    roda "$P: ponta a ponta da fatia ($F)" "$PD" "$CMD_E2E_FATIA \"$F\" $(arquivos_da_fatia "$PD" "${E2E_DIR:-e2e}" e2e)"
   fi
 
-  # 4. Testes de outras fatias não foram alterados nem removidos
+  # 3b. Nenhum teste pulado ou focado acrescentado (um skip passa no runner e esconde o exemplo)
   # shellcheck disable=SC2086
-  OUTROS="$(git -C "$PD" diff -U0 "$BASE"..HEAD -- $TESTES_DIRS 2>/dev/null | grep -E '^-[^-]' | grep -oE "($ID_RE) E[0-9]+" | grep -v "^$F " | sort -u | tr '\n' ' ')"
-  if [ -z "$OUTROS" ]; then ok "$P: testes de outras fatias intactos"; else falha "$P: testes de outras fatias alterados ou removidos: $OUTROS"; fi
+  PULADOS="$(git -C "$PD" diff -U0 "$BASE"..HEAD -- $TESTES_DIRS 2>/dev/null | grep -E '^\+[^+]' | grep -E "$TESTE_PULADO_RE" | head -5)"
+  if [ -z "$PULADOS" ]; then ok "$P: nenhum teste pulado ou focado"; else falha "$P: teste pulado ou focado acrescentado:"; sed 's/^/       /' <<< "$PULADOS"; fi
+
+  # 4. Testes de outras fatias não foram renomeados, removidos nem tiveram asserção alterada, salvo o Substitui
+  # shellcheck disable=SC2086
+  OUTROS="$(git -C "$PD" diff -U0 "$BASE"..HEAD -- $TESTES_DIRS 2>/dev/null | grep -E '^-[^-]' | grep -oE "($ID_RE) E[0-9]+" | grep -v "^$F " | sort -u | fora_do_substitui | tr '\n' ' ')"
+  ASSERCOES=""
+  # shellcheck disable=SC2086
+  for ARQ in $(git -C "$PD" diff --name-only "$BASE"..HEAD -- $TESTES_DIRS 2>/dev/null); do
+    grep -qxF "$ARQ" <<< "$SUBST_ARQS" && continue
+    # Linhas de asserção do arquivo original que saíram ou mudaram (número da linha na base)
+    LINHAS="$(git -C "$PD" diff -U0 "$BASE"..HEAD -- "$ARQ" | awk -v re="$ASSERCAO_RE" '
+      /^@@/ { split($2, a, ","); n = substr(a[1], 2) + 0; next }
+      /^---/ { next }
+      /^-/ { if ($0 ~ re) print n; n++ }')"
+    [ -n "$LINHAS" ] || continue
+    ORIGINAL="$(git -C "$PD" show "$BASE:$ARQ" 2>/dev/null)"
+    # Dono de cada asserção: o ID de exemplo mais próximo acima dela (título do teste ou do describe)
+    DONOS="$(for L in $LINHAS; do
+      D="$(head -n "$L" <<< "$ORIGINAL" | grep -oE "($ID_RE) E[0-9]+" | tail -1)"
+      echo "${D:-sem-id}"
+    done | grep -v "^$F " | sort -u)"
+    [ -n "$DONOS" ] || continue
+    if grep -qx "sem-id" <<< "$DONOS"; then ASSERCOES="$ASSERCOES $ARQ (teste sem ID; declare o arquivo)"; fi
+    RESTO="$(grep -vx "sem-id" <<< "$DONOS" | fora_do_substitui | tr '\n' ' ')"
+    [ -n "${RESTO// }" ] && ASSERCOES="$ASSERCOES $ARQ ($RESTO)"
+  done
+  if [ -z "$OUTROS$ASSERCOES" ]; then ok "$P: testes de outras fatias intactos"
+  else
+    [ -n "$OUTROS" ] && falha "$P: testes de outras fatias renomeados ou removidos: $OUTROS"
+    [ -n "$ASSERCOES" ] && falha "$P: asserção de teste existente alterada:$ASSERCOES"
+    echo "       mudança de comportamento existente é legítima só declarada: \"- [substitui] <ID> E<n>: motivo\" (ou o caminho do arquivo de teste sem ID) no aprendizado da fatia"
+  fi
 
   # 5. Tudo commitado
   if [ -z "$(git -C "$PD" status --porcelain)" ]; then ok "$P: árvore limpa"; else falha "$P: há alterações não commitadas"; fi
@@ -153,6 +244,18 @@ for P in $PROJETOS; do
   [ -d "$DIRP/$P" ] || continue
   if [ -n "$(git -C "$DIRP/$P" status --porcelain)" ]; then falha "$P: alterações não commitadas em projeto não afetado"; fi
 done
+# 5b. Fatia com tela (seção 9) tem ponta a ponta do caminho principal, quando o projeto usa ponta a ponta
+if [ -n "$SPEC" ] && [ -n "${CMD_E2E_FATIA:-}" ] \
+   && awk '/^## 9\./{s=1;next} /^## [0-9]+\./{s=0} s' "$SPEC" | grep -qE '^\*\*Tela:'; then
+  E2E_ACHADO=""
+  for P in $PROJETOS; do
+    [ -d "$DIRP/$P/${E2E_DIR:-e2e}" ] || continue
+    [ -n "$(arquivos_da_fatia "$DIRP/$P" "${E2E_DIR:-e2e}" e2e | tr -d ' ')" ] && E2E_ACHADO="$P"
+  done
+  if [ -n "$E2E_ACHADO" ]; then ok "ponta a ponta da fatia existe ($E2E_ACHADO)"
+  else falha "a seção 9 tem tela, mas nenhum teste em ${E2E_DIR:-e2e}/ cita $F (caminho principal)"; fi
+fi
+
 if [ "$COMMIT_FATIA" -eq 1 ]; then ok "commit da fatia presente"; else falha "nenhum commit \"$F: ...\" desde a base nos projetos afetados"; fi
 
 # 6. Na fase B, documentos compartilhados não são tocados (aprendizado vai para o arquivo da fatia)
@@ -167,7 +270,6 @@ if [ "$FASE" = "b" ]; then
 fi
 
 # 7. Aprendizado registrado
-AP="$RAIZ/docs/esteira/aprendizados/$F.md"
 if [ -s "$AP" ]; then ok "aprendizado registrado"; else falha "falta $AP (ou a linha \"Sem aprendizado: <motivo>\")"; fi
 
 # 8. Verificação aprovada registrada (fora do modo --sem-verificacao, que roda junto com o verificador)
@@ -176,6 +278,16 @@ if [ "$SEM_VERIFICACAO" -eq 1 ]; then
   echo "TESTES FALHARAM $F ($falhas falhas)"; exit 1
 fi
 if jq -e '.verificacao == "APROVADA"' "$ESTADO_F" > /dev/null 2>&1; then ok "verificação aprovada"; else falha "verificação não registrada como APROVADA em $ESTADO_F"; fi
+# A aprovação vale para o código que o verificador viu: qualquer commit depois dela exige verificar de novo.
+if [ "$FASE" = "b" ]; then
+  for P in $AFETADOS; do
+    [ -d "$DIRP/$P" ] || continue
+    VC="$(jq -r --arg p "$P" '.verificacao_aprovada_commit[$p] // empty' "$ESTADO_F" 2>/dev/null)"
+    HEAD_P="$(git -C "$DIRP/$P" rev-parse HEAD 2>/dev/null)"
+    if [ -n "$VC" ] && [ "$HEAD_P" = "$(git -C "$DIRP/$P" rev-parse "$VC^{commit}" 2>/dev/null)" ]; then ok "$P: verificação aprovada no commit atual"
+    else falha "$P: verificação aprovada não corresponde ao HEAD (verificacao_aprovada_commit.$P = ${VC:-vazio}); verifique de novo o que mudou"; fi
+  done
+fi
 
 if [ "$falhas" -eq 0 ]; then echo "ACEITE OK $F"; exit 0; fi
 echo "ACEITE FALHOU $F ($falhas falhas)"; exit 1

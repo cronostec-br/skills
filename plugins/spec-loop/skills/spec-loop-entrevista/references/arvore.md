@@ -63,6 +63,12 @@ A ordem é a ordem natural de dependência, mas a fronteira manda: pergunte o qu
 - O que é tentador mas fica para depois? Por quê?
 - Para cada item: registre o motivo. É isso que impede a esteira de implementar "porque parecia óbvio".
 
+## 10a. Impacto no que já existe (sistema com código)
+
+- Que comportamento que já funciona esta funcionalidade muda? Para cada um, qual exemplo ou teste existente deixa de valer? (Vira "Substitui" na spec.)
+- O que precisa continuar exatamente igual? (Vira invariante ou cenário de não regressão.)
+- Dados existentes precisam de migration com regra própria (preencher coluna nova, converter estado)?
+
 ## 11. Política de autonomia
 
 O ramo que permite a esteira trabalhar sozinha. Ver `politica.md` para todas as perguntas e o template.

@@ -18,6 +18,7 @@
       "Bash(date:*)",
       "Bash(jq:*)",
       "Bash(./aceite.sh:*)",
+      "Bash(./suite.sh:*)",
       "Bash(git worktree:*)",
       "Bash(git merge:*)",
       "Bash(git revert:*)",

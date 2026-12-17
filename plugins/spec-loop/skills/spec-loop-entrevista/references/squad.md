@@ -13,7 +13,7 @@ O squad é um conjunto de subagentes do Claude Code, um arquivo por agente em `.
 
 Projeto sem frontend não gera `frontend`. Projeto sem banco não gera `dados`.
 
-Fatia P não passa pelo squad: a própria sessão da esteira implementa. O squad entra a partir de M, e os consultores também. O verificador entra sempre.
+Fatias P e M não passam pelo squad: a própria sessão do goal implementa. O squad entra só em fatia G, porque cada passagem de bastão custa uma releitura de contexto. Consultores só opinam em fatia crítica. O verificador entra sempre. É a mesma regra da tabela "Peso proporcional ao tamanho" da `spec-loop-esteira`.
 
 ## Condicionais (consultores)
 
@@ -35,6 +35,7 @@ Cada spec lista no cabeçalho os consultores que opinam nela.
 
 Use os templates de `assets/squad/`. Preencha em cada um:
 
+- o caminho dos documentos no workspace: domínio, specs, ADRs e política ficam em `<sistema>-specs/docs/`, nunca em `docs/` relativo ao projeto;
 - a stack daquela camada, em poucas linhas;
 - as convenções específicas que saíram da entrevista (padrão de formulário, tratamento de erro, nomenclatura de rota);
 - para consultores, o foco e o que procurar.

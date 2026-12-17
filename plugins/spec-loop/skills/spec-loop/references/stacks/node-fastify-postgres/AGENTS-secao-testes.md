@@ -6,14 +6,18 @@
 - Cenários de estado antes e depois: teste de integração em `tests/integracao/<area>/`, com `criarAppTeste(pluginDaArea)` e `app.inject()`.
 - Contrato: a resposta é validada contra o `openapi.json` dentro do próprio teste de integração.
 - Todo teste começa o nome com a fatia e o exemplo: `describe('LA2612161430-07 E3 ...')`.
+- Teste que tenta violar uma invariante cita o ID dela no nome: `it('LA2612161430-07 INV-LA2612161430-02 recusa saldo negativo')`.
+- Nunca `.skip`, `.only` ou `.todo` em teste commitado.
 
 ### O que rodar e quando
 
 | Momento | Comando |
 |---|---|
-| A cada mudança durante a fatia | `npm run test:afetados` e `npm run test:fatia -- "LA2612161430-07"` |
-| Ao fechar a fatia | `npx vitest run --changed <commit de início da fatia>`, mais typecheck e lint |
-| A cada 3 fatias, no fim da esteira, ou se a fatia mexeu em migration, seed, fixture, model ou plugin compartilhado | `npm run test:completo` |
+| A cada mudança durante a fatia | `npm run test:fatia -- "LA2612161430-07"` (só os arquivos que citam a fatia) e, quando mexer em código usado por outras áreas, `npm run test:afetados` |
+| Ao fechar a fatia | Na esteira, nada à mão: o `aceite.sh` roda testes da fatia, afetados desde a base, lint, typecheck e o ponta a ponta. Fora da esteira: `npx vitest run --changed <commit de início da fatia>`, typecheck e lint |
+| Na integração (nunca dentro da fatia) | `npm run test:completo`, pelo `suite.sh` da esteira |
+
+Nunca `vitest run -t "<fatia>"` sem arquivos: o filtro por nome carrega todos os arquivos de teste e clona um banco para cada um.
 
 Se a suíte completa falhar, use os commits por fatia para achar a fatia que quebrou e reabra só ela.
 

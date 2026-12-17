@@ -11,6 +11,7 @@ Em `$ESTEIRA_RAIZ/docs/esteira/aprendizados/LA2612161430-07.md`, um item por apr
 
 - [incremental] Termo `inscricao-pendente`: inscrição aguardando aprovação do administrador. Subdivide `inscricao`.
 - [estrutural] INV-LA2612161430-04 nova: colaborador só consome crédito na aprovação. Advisor: sim. Alternativa descartada: consumir na inscrição e estornar.
+- [substitui] F03 E2: <motivo>. Comportamento de outra fatia que esta muda e a spec não declarou. O `aceite.sh` libera o teste dela só com esta linha.
 - [escada] (só se a fatia escalou) <degrau, motivo e decisão tomada>
 - [bloqueio] (só bloqueio externo) <motivo e o fato externo que destrava>
 ```
@@ -48,7 +49,8 @@ Para cada item do arquivo da fatia que está sendo integrada:
 
 1. **Incremental:** atualizar `dominio.md` ou as specs. Invariante nova: `INV-<prefixo da fatia>-NN`, próximo número livre do prefixo.
 2. **Estrutural:** criar a ADR com ID agora, `ADR-<prefixo da fatia>-NN` com o próximo número livre do prefixo (a integração é uma fatia por vez, então não há corrida), com a linha `Decidida por: esteira, fatia LA2612161430-07, advisor: sim|não`. Aplicar no domínio. Somar 1 em `decisoes_estruturais`; passando do limite da política, escrever o alerta de afastamento no topo do `progresso.md` e seguir.
-3. **Conflito com aprendizado de outra fatia da mesma onda** (mesmo termo com sentidos diferentes, invariantes incompatíveis): é decisão estrutural nova. Consultar o advisor e a política, decidir, e, se o código de uma das fatias ficou incompatível, registrar fatia de correção.
+3. **Substitui:** acrescentar à linha "Substitui" do cabeçalho da spec da fatia, com o motivo. Se a mudança contraria uma invariante ou um exemplo que o humano decidiu, é estrutural (item 2).
+4. **Conflito com aprendizado de outra fatia da mesma onda** (mesmo termo com sentidos diferentes, invariantes incompatíveis): é decisão estrutural nova. Consultar o advisor e a política, decidir, e, se o código de uma das fatias ficou incompatível, registrar fatia de correção.
 
 ## Propagar
 

@@ -13,9 +13,11 @@
 
 | Momento | Comando |
 |---|---|
-| A cada mudança durante a fatia | `<testes afetados>` e `<testes da fatia> "LA2612161430-07"` |
-| Ao fechar a fatia | `<testes afetados desde o commit de início da fatia>`, lint e typecheck |
-| A cada 3 fatias, no fim, ou se a fatia mexeu em migration, seed, fixture ou código compartilhado | `<suíte completa>` |
+| A cada mudança durante a fatia | `<testes da fatia> "LA2612161430-07"` (só os arquivos que citam a fatia) e `<testes afetados>` quando mexer em código compartilhado |
+| Ao fechar a fatia | Na esteira, nada à mão: o `aceite.sh` roda os freios. Fora dela: `<testes afetados desde o commit de início>`, lint e typecheck |
+| Na integração, nunca dentro da fatia | `<suíte completa>` |
+
+<!-- Testes da fatia: passe os arquivos ao runner. Filtrar só pelo nome carrega todos os arquivos do projeto. -->
 
 ## Onde cada coisa é testada
 
@@ -23,6 +25,9 @@
 - Estado antes e depois: integração com banco, subindo só a parte do app daquela área.
 - Ponta a ponta: só o caminho principal da fatia.
 - Todo teste começa o nome com fatia e exemplo: `LA2612161430-07 E3 ...`.
+- Teste que tenta violar uma invariante cita o ID dela no nome: `LA2612161430-07 INV-LA2612161430-02 ...`.
+- Teste de outra fatia não muda de asserção, salvo quando a spec declara em "Substitui".
+- Nunca `.skip`, `.only` ou `.todo` em teste commitado.
 
 ## Banco
 
@@ -33,6 +38,13 @@
 
 - Portas e prefixos de recurso vêm de `ESTEIRA_SLOT` (vazio = 0): servidor em `<porta base> + slot`, ponta a ponta em `<porta base> + 100 + slot`.
 - Estado da esteira fica em `$ESTEIRA_RAIZ/docs/esteira/`, nunca no worktree.
+
+## Mapa do código
+
+<!-- Uma linha por módulo ou pasta que importa: o que mora ali e um arquivo modelo a seguir.
+     Poupa cada sessão de explorar o repositório inteiro. A esteira atualiza na integração quando uma fatia cria módulo novo. -->
+
+- `<pasta>`: <o que mora ali>; modelo: `<arquivo>`
 
 ## Onde estão as coisas
 

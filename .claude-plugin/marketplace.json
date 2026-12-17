@@ -12,7 +12,7 @@
       "name": "spec-loop",
       "source": "./plugins/spec-loop",
       "description": "Método spec-loop com as skills spec-loop, spec-loop-entrevista e spec-loop-esteira.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "development"
     }
   ]
